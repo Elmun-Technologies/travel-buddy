@@ -294,6 +294,8 @@ export async function applyOp(
       }
       case "expense.add":
         if (!everyone.includes(op.paidBy)) return false;
+        // A member can't put a payment on someone else's name (it creates debts for the group).
+        if (op.paidBy !== userId && !isOrganizer) return false;
         await tx.insert(expenses).values({
           tripId,
           paidBy: op.paidBy,

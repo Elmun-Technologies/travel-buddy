@@ -95,6 +95,10 @@ const T = {
     creator: (trip: string) =>
       `«${trip}» zo'rmi? Bir sir aytamiz: shu safardan olgan Reels'ingiz <b>1 mln ko'rish</b> yig'sa, chipta va mehmonxona xarajatingizni <b>$1 000 gacha</b> qoplab beramiz.\n\nFaqat shu safardagilar uchun. Qaytgach 30 kun ichida joylashga ulgurasiz.`,
     creatorBtn: "Shartlarni ko'raman ↗",
+    reportHead: "SHIKOYAT — TEKSHIRING",
+    report: (reason: string, kind: string) =>
+      `Yangi shikoyat: <b>${reason}</b> (${kind}). Admin panelda ko'rib chiqing.`,
+    adminBtn: "Shikoyatlarni ochaman ↗",
   },
   ru: {
     approvedHead: "ВАС ЖДУТ!",
@@ -177,6 +181,10 @@ const T = {
     creator: (trip: string) =>
       `Как «${trip}»? Открываем секрет: если ваш Reels из этой поездки наберёт <b>1 млн просмотров</b>, вернём расходы на билеты и отель <b>до $1 000</b>.\n\nТолько для участников этой поездки. Опубликовать можно в течение 30 дней после возвращения.`,
     creatorBtn: "Смотреть условия ↗",
+    reportHead: "ЖАЛОБА — ПРОВЕРЬТЕ",
+    report: (reason: string, kind: string) =>
+      `Новая жалоба: <b>${reason}</b> (${kind}). Проверьте в админ-панели.`,
+    adminBtn: "Открыть жалобы ↗",
   },
   en: {
     approvedHead: "THEY'RE WAITING FOR YOU!",
@@ -257,6 +265,10 @@ const T = {
     creator: (trip: string) =>
       `Enjoying «${trip}»? Here's a secret: if your Reel from this trip reaches <b>1M views</b>, we refund your flights and hotel <b>up to $1,000</b>.\n\nOnly for people on this trip. You have 30 days after you return to post it.`,
     creatorBtn: "See the terms ↗",
+    reportHead: "REPORT — PLEASE CHECK",
+    report: (reason: string, kind: string) =>
+      `New report: <b>${reason}</b> (${kind}). Review it in the admin panel.`,
+    adminBtn: "Open reports ↗",
   },
 } as const;
 
@@ -402,6 +414,14 @@ export function render(
       return { head: t.creatorHead, body: t.creator(trip), btn: t.creatorBtn, path: "/creator" };
     case "checkin_contact":
       return { head: t.checkinHead, body: t.checkin(member, trip), btn: null, path: "" };
+    case "admin_report":
+      return {
+        head: t.reportHead,
+        body: t.report(text, esc(r.kind ?? "")),
+        btn: t.adminBtn,
+        path: "",
+        to: "/admin/reports",
+      };
     default:
       return null;
   }
@@ -442,6 +462,7 @@ const TRIPLESS = new Set([
   "lead_new",
   "lead_accepted",
   "lead_rejected",
+  "admin_report",
 ]);
 
 /** Up to this many tries per message; the wait grows: 1, 2, 4, 8, 16 minutes. */
@@ -505,7 +526,7 @@ export async function deliverNotifications(api: Api, db: Db, appUrl: string) {
       c.payload->>'text' as text, c.payload->>'n' as n, c.payload->>'chatId' as to_chat,
       c.payload->>'lat' as lat, c.payload->>'lng' as lng, t.destination_country as country,
       -- SOS and messages to trusted contacts can never be turned off
-      (case when c.type in ('sos', 'sos_contact', 'checkin_contact', 'group_post') then 'always'
+      (case when c.type in ('sos', 'sos_contact', 'checkin_contact', 'group_post', 'admin_report') then 'always'
         when c.type = 'room_pin' then 'pin' when c.type = 'room_poll' then 'poll'
         when c.type in ('room_digest', 'dm') then 'chat' when c.type = 'match_trip' then 'match' else 'mine' end) = any(u.notify_off) as off,
       (u.status <> 'active') as inactive,

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { connection } from "next/server";
 import { subscribeRoom } from "@/lib/room-events";
 import { getSessionUser } from "@/lib/session";
+import { acquireStream } from "@/lib/stream-cap";
 import { getChat, listMessages, markRead, type RoomEvent } from "@/modules/chat/service";
 import { isActiveUser } from "@/modules/users/service";
 
@@ -12,6 +13,8 @@ export async function GET(req: Request, { params }: RouteContext<"/api/chats/[id
   const user = await getSessionUser();
   if (!id.success || !user) return new Response(null, { status: 401 });
   if (!(await getChat(user.id, id.data))) return new Response(null, { status: 403 });
+  const release = acquireStream(user.id);
+  if (!release) return new Response(null, { status: 429 });
   const convId = id.data;
 
   const enc = new TextEncoder();
@@ -42,6 +45,7 @@ export async function GET(req: Request, { params }: RouteContext<"/api/chats/[id
         }
       }, 25_000);
       stop = () => {
+        release();
         clearInterval(ping);
         unsubscribe();
         try {

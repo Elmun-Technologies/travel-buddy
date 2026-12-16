@@ -12,12 +12,15 @@ import {
   trustedContacts,
   users,
 } from "@/db/schema";
+import { todayISO } from "@/lib/catalog";
 import { mainNumber } from "@/lib/emergency";
 import { type DbOrTx, getDb } from "@/lib/db";
 import { getTelegramId } from "@/modules/auth/service";
 import { getVisaRule } from "@/modules/destinations/service";
 import { getMyMembership } from "@/modules/groups/service";
 import { getReliability } from "@/modules/reliability/service";
+
+const FAMILY_LINK_GRACE_DAYS = 7;
 
 const token = () => randomBytes(18).toString("base64url");
 
@@ -245,6 +248,8 @@ export async function getFamilyPage(tok: string) {
   if (!link || !(await isApprovedMember(link.userId, link.tripId))) return null;
   const [trip] = await db.select().from(trips).where(eq(trips.id, link.tripId));
   if (!trip) return null;
+  // A parent's link is for the trip, not forever: it stops a week after the trip ends.
+  if (trip.endDate < todayISO(new Date(Date.now() - FAMILY_LINK_GRACE_DAYS * 86_400_000))) return null;
 
   const members = await db
     .select({

@@ -8,14 +8,15 @@ import { hasTelegram } from "@/modules/auth/service";
 import { isBlockedBetween } from "@/modules/moderation/service";
 import { ratingsOf } from "@/modules/reviews/service";
 import { deletedAmong, getPhoneVerified, isActiveUser } from "@/modules/users/service";
-import type { ProfileInput } from "./schema";
+import { keepIdentity, type ProfileInput } from "./schema";
 
 export async function getOwnProfile(userId: string) {
   const [p] = await getDb().select().from(travelerProfiles).where(eq(travelerProfiles.userId, userId));
   return p ?? null;
 }
 
-export async function saveProfile(userId: string, input: ProfileInput) {
+export async function saveProfile(userId: string, raw: ProfileInput) {
+  const input = keepIdentity(raw, await getJoinProfile(userId));
   const telegramVerified = await hasTelegram(userId);
   await getDb().transaction(async (tx) => {
     await tx

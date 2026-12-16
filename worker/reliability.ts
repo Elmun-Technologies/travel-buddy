@@ -77,6 +77,9 @@ export async function runReliability(db: Db) {
         insert into reliability (user_id, trip_id, outcome)
         select tm.user_id, tm.trip_id, 'went' from trip_members tm
         where tm.status = 'approved' and tm.trip_id in (select id from done)
+          -- a trip nobody joined is not a trip anyone "went" on (keeps N/N and reviews honest)
+          and (select count(*) from trip_members o
+               where o.trip_id = tm.trip_id and o.status = 'approved') >= 2
         on conflict (user_id, trip_id) do update set outcome = 'went'
         returning user_id, trip_id)
       -- the trip is over: ask everyone who was there to rate their companions

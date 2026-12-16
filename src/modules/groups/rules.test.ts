@@ -16,7 +16,7 @@ const user: Joiner = {
   id: "u1",
   birthDate: "2000-05-10", // 26
   gender: "male",
-  phoneVerified: false,
+  phoneVerified: true,
   memberStatus: null,
   blocked: false,
 };
@@ -36,7 +36,8 @@ describe("joinDenied", () => {
     ["too young", {}, { birthDate: "2007-01-01" }, "age"],
     ["too old", {}, { birthDate: "1980-01-01" }, "age"],
     ["women-only, male", { womenOnly: true }, {}, "women_only"],
-    ["women-only, unverified", { womenOnly: true }, { gender: "female" }, "phone_required"],
+    ["women-only, unverified", { womenOnly: true }, { gender: "female", phoneVerified: false }, "phone_required"],
+    ["mixed trip, unverified phone", {}, { phoneVerified: false }, "phone_required"],
   ])("denies: %s", (_, t, u, reason) => {
     expect(joinDenied({ ...trip, ...t }, { ...user, ...u }, TODAY)).toBe(reason);
   });

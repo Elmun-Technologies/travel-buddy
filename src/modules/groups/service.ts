@@ -1,7 +1,7 @@
 import "server-only";
 import { and, count, eq, inArray, or, sql } from "drizzle-orm";
 import { tripMembers, trips } from "@/db/schema";
-import { todayISO } from "@/lib/catalog";
+import { ageOn, todayISO } from "@/lib/catalog";
 import { type DbOrTx, getDb } from "@/lib/db";
 import { addTripChatMember, removeTripChatMember } from "@/modules/chat/service";
 import { isBlockedBetween } from "@/modules/moderation/service";
@@ -107,7 +107,8 @@ export async function requestJoin(
   });
 }
 
-export type DecideResult = { ok: true } | { ok: false; error: "forbidden" | "not_pending" | "full" };
+export type DecideResult =
+  { ok: true } | { ok: false; error: "forbidden" | "not_pending" | "full" | "not_eligible" };
 
 export async function decideRequest(
   organizerId: string,
@@ -115,6 +116,8 @@ export async function decideRequest(
   memberId: string,
   approve: boolean,
 ): Promise<DecideResult> {
+  // Read before the row lock (a second pool connection inside it can deadlock the pool).
+  const joiner = approve ? await getJoinProfile(memberId) : null;
   return getDb().transaction(async (tx) => {
     const trip = await lockTripForJoin(tx, tripId);
     if (!trip || trip.ownerUserId !== organizerId) return { ok: false, error: "forbidden" };
@@ -134,6 +137,13 @@ export async function decideRequest(
     if (trip.status !== "open" && trip.status !== "full") return { ok: false, error: "forbidden" };
     const n = await approvedCount(tx, tripId);
     if (trip.groupSizeMax != null && n >= trip.groupSizeMax) return { ok: false, error: "full" };
+    // The profile or the trip may have changed since the request (gender, age, women-only):
+    // check the same rules again so nobody slips into a group they no longer qualify for.
+    if (!joiner || ineligibleNow(trip, joiner)) {
+      const rej = await tx.update(tripMembers).set({ status: "rejected" }).where(where).returning();
+      if (rej.length) await notify(tx, memberId, "join_rejected", { tripId });
+      return { ok: false, error: "not_eligible" };
+    }
     const r = await tx.update(tripMembers).set({ status: "approved" }).where(where).returning();
     if (!r.length) return { ok: false, error: "not_pending" };
     await addTripChatMember(tx, tripId, memberId);
@@ -141,6 +151,15 @@ export async function decideRequest(
     if (trip.groupSizeMax != null && n + 1 >= trip.groupSizeMax) await setTripStatus(tx, tripId, "full");
     return { ok: true };
   });
+}
+
+function ineligibleNow(
+  trip: { womenOnly: boolean; ageMin: number | null; ageMax: number | null },
+  joiner: { birthDate: string; gender: string | null },
+) {
+  if (trip.womenOnly && joiner.gender !== "female") return true;
+  const age = ageOn(joiner.birthDate, todayISO());
+  return (trip.ageMin != null && age < trip.ageMin) || (trip.ageMax != null && age > trip.ageMax);
 }
 
 /** Member leaves (or cancels a pending request). Organizers close the trip instead. */

@@ -4,6 +4,7 @@ import { notifications } from "@/db/schema";
 import type { DbOrTx } from "@/lib/db";
 
 export type NotificationType =
+  | "admin_report"
   | "join_requested"
   | "join_approved"
   | "room_pin"

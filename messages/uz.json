@@ -92,6 +92,7 @@
     },
     "showGender": "Jinsimni profilda ko'rsatish",
     "genderHint": "\"Faqat ayollar\" guruhlariga qo'shilish uchun kerak.",
+    "identityLocked": "O'zgartirib bo'lmaydi: yosh va \"Faqat ayollar\" guruhlari shunga bog'liq. Xato bo'lsa, qo'llab-quvvatlashga yozing.",
     "city": "Shahar",
     "country": "Davlat",
     "languages": "Qaysi tillarda gaplashasiz?",
@@ -316,6 +317,7 @@
     "women_only_pref": "\"Faqat ayollar\" faqat profilida \"Ayol\" deb belgilaganlar uchun.",
     "size_below_members": "Guruhda hozir shuncha odam bor — joylar sonini bundan kamaytirib bo'lmaydi.",
     "women_only_locked": "Guruhga boshqalar qo'shilib bo'lgan — endi \"Faqat ayollar\"ga o'tkazib bo'lmaydi.",
+    "women_only_unlock": "Guruhga ayollar qo'shilib bo'lgan — \"Faqat ayollar\" shartini endi olib tashlab bo'lmaydi.",
     "agency_trip": "Bu agentlik turi — ariza qoldiring."
   },
   "styles": {
@@ -1173,6 +1175,8 @@
     "idDoc": "Hujjat",
     "idSelfie": "Selfi",
     "idHint": "Hujjatdagi ism va yosh profilga mos kelishini, selfidagi odam hujjatdagi odam ekanini tekshiring. Rasmlar qaror qilingach 30 kunda o'chadi.",
+    "idBirth": "Tug'ilgan sana (profil)",
+    "idGender": "Jins (profil)",
     "nav_clubs": "Klublar",
     "nav_agencies": "Agentliklar",
     "agOpen": "Tasdiqlash",

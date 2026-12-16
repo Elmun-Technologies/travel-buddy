@@ -23,6 +23,22 @@ function fresh(authDate: string | null | undefined, nowSec: number) {
   return Number.isFinite(t) && t <= nowSec + 60 && nowSec - t <= MAX_AGE_SEC;
 }
 
+/**
+ * Proof that "link this Telegram to my account" was started from that account's own profile page.
+ * Without it a signed widget URL (valid 24 h) sent by someone else would attach their Telegram to
+ * the victim's account (login CSRF → account takeover). Keyed by the bot token, which only the
+ * server knows; bound to the user id, so a token for one account is useless on another.
+ */
+export function telegramLinkToken(userId: string, botToken: string) {
+  const key = createHash("sha256").update(`link:${botToken}`).digest();
+  return createHmac("sha256", key).update(userId).digest("hex").slice(0, 32);
+}
+
+export function verifyTelegramLinkToken(token: string | null, userId: string, botToken: string) {
+  if (!token || !/^[0-9a-f]{32}$/.test(token)) return false;
+  return safeEqualHex(token, telegramLinkToken(userId, botToken));
+}
+
 /** Login Widget: https://core.telegram.org/widgets/login#checking-authorization */
 export function verifyLoginWidget(
   params: URLSearchParams,

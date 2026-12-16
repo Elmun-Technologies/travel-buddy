@@ -46,6 +46,22 @@ export const profileSchema = z
 
 export type ProfileInput = z.output<typeof profileSchema>;
 
+/**
+ * Birth date and gender decide 18+, age ranges and women-only groups, and are what the ID check
+ * confirms. After the first save they are kept as they are (a gender left empty can still be set
+ * once); a real mistake is fixed by support. Otherwise anyone could switch to "female", join a
+ * women-only group and switch back.
+ */
+export function keepIdentity(
+  input: ProfileInput,
+  stored: { birthDate: string; gender: string | null } | null,
+): ProfileInput {
+  if (!stored) return input;
+  const gender = (stored.gender ?? input.gender) as ProfileInput["gender"];
+  const groupPref = input.groupPref === "women_only" && gender !== "female" ? undefined : input.groupPref;
+  return { ...input, birthDate: stored.birthDate, gender, groupPref };
+}
+
 export function profileFromForm(f: FormData) {
   return {
     displayName: f.get("displayName") ?? "",

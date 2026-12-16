@@ -1,6 +1,11 @@
 import { createHash, createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { verifyLoginWidget, verifyWebAppInitData } from "./telegram";
+import {
+  telegramLinkToken,
+  verifyLoginWidget,
+  verifyTelegramLinkToken,
+  verifyWebAppInitData,
+} from "./telegram";
 
 const TOKEN = "123456:TEST_TOKEN";
 const NOW = 1_800_000_000;
@@ -60,5 +65,18 @@ describe("verifyWebAppInitData", () => {
     expect(verifyWebAppInitData(tampered.toString(), TOKEN, NOW)).toBeNull();
     expect(verifyWebAppInitData(signInitData(fields), TOKEN, NOW + 2 * 86400)).toBeNull();
     expect(verifyWebAppInitData("hash=abc", TOKEN, NOW)).toBeNull();
+  });
+});
+
+describe("telegramLinkToken", () => {
+  it("is bound to the account and the bot token", () => {
+    const t = telegramLinkToken("user-a", TOKEN);
+    expect(verifyTelegramLinkToken(t, "user-a", TOKEN)).toBe(true);
+    expect(verifyTelegramLinkToken(t, "user-b", TOKEN)).toBe(false);
+    expect(verifyTelegramLinkToken(t, "user-a", "999:OTHER")).toBe(false);
+  });
+  it("rejects missing or malformed tokens", () => {
+    expect(verifyTelegramLinkToken(null, "user-a", TOKEN)).toBe(false);
+    expect(verifyTelegramLinkToken("zz", "user-a", TOKEN)).toBe(false);
   });
 });

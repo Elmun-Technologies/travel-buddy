@@ -20,6 +20,8 @@ import { closeIntentAction, logoutAction } from "../actions";
 import { LegalLinks } from "@/components/legal/legal-links";
 import { TelegramLoginButton } from "@/components/auth/telegram-login-button";
 import { hasTelegram } from "@/modules/auth/service";
+import { botToken } from "@/modules/auth/login";
+import { telegramLinkToken } from "@/modules/auth/telegram";
 import { DeleteAccountTrigger } from "@/components/profile/delete-account-trigger";
 
 export default function MePage(props: PageProps<"/[locale]/me">) {
@@ -99,7 +101,7 @@ async function Me({ params, searchParams }: PageProps<"/[locale]/me">) {
           <TelegramLoginButton
             bot={bot}
             lang={locale}
-            authUrl={`${process.env.APP_URL ?? ""}/api/auth/telegram/callback?locale=${locale}`}
+            authUrl={`${process.env.APP_URL ?? ""}/api/auth/telegram/callback?locale=${locale}&link=${telegramLinkToken(user.id, botToken())}`}
           />
         </Panel>
       )}

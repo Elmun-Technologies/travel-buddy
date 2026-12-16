@@ -92,6 +92,7 @@
     },
     "showGender": "Show my gender on my profile",
     "genderHint": "Needed to join women-only groups.",
+    "identityLocked": "Can't be changed: age checks and women-only groups depend on it. If it's wrong, contact support.",
     "city": "City",
     "country": "Country",
     "languages": "Which languages do you speak?",
@@ -316,6 +317,7 @@
     "women_only_pref": "\"Women only\" is available to those who picked \"Woman\" as their gender.",
     "size_below_members": "There are already that many people in the group — you can't set fewer places.",
     "women_only_locked": "Others have already joined — the group can't be switched to women only.",
+    "women_only_unlock": "Women have already joined — the women-only setting can't be turned off.",
     "agency_trip": "This is an agency tour — send a request."
   },
   "styles": {

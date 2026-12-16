@@ -221,6 +221,7 @@ export type UpdateTripResult =
         | "started"
         | "size_below_members"
         | "women_only_locked"
+        | "women_only_unlock"
         | "women_only_creator";
     };
 
@@ -247,6 +248,8 @@ export async function updateTrip(
       if (profile?.gender !== "female") return { ok: false, error: "women_only_creator" };
       if (n > 1) return { ok: false, error: "women_only_locked" }; // others already joined a mixed group
     }
+    // Women joined because the group was women-only: that promise can't be taken back.
+    if (!patch.womenOnly && t.womenOnly && n > 1) return { ok: false, error: "women_only_unlock" };
     const status = t.status === "closed" ? "closed" : n >= patch.groupSizeMax ? "full" : "open";
     await tx
       .update(trips)
@@ -289,7 +292,14 @@ export async function closeTrip(userId: string, tripId: string) {
   await getDb()
     .update(trips)
     .set({ status: "closed" })
-    .where(and(eq(trips.id, tripId), eq(trips.ownerUserId, userId)));
+    .where(
+      and(
+        eq(trips.id, tripId),
+        eq(trips.ownerUserId, userId),
+        // A moderator's hide or a finished trip must not turn back into a reachable "closed" one.
+        inArray(trips.status, ["draft", "open", "full"]),
+      ),
+    );
 }
 
 /** Account deleted: the person's open listings stop taking people; their intents close. */

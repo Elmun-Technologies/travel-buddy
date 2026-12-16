@@ -71,6 +71,9 @@ export function ProfileForm({
 
   const v = initial;
   const e = errors;
+  // Set once (18+, women-only and the ID check rely on them); the server keeps them as well.
+  const birthLocked = !!v.birthDate;
+  const genderLocked = !!v.gender;
 
   return (
     <form ref={formRef} onSubmit={onSubmit} className="flex flex-col gap-6">
@@ -88,19 +91,32 @@ export function ProfileForm({
             aria-invalid={!!e.displayName}
           />
         </Field>
-        <Field label={t("birthDate")} name="birthDate" error={e.birthDate} hint={t("birthHint")}>
+        <Field
+          label={t("birthDate")}
+          name="birthDate"
+          error={e.birthDate}
+          hint={birthLocked ? t("identityLocked") : t("birthHint")}
+        >
           <input
             id="birthDate"
             name="birthDate"
             type="date"
             required
+            readOnly={birthLocked}
             defaultValue={v.birthDate}
             className={inputClass}
             aria-invalid={!!e.birthDate}
           />
         </Field>
-        <Field label={t("gender")} name="gender" hint={t("genderHint")}>
-          <select id="gender" name="gender" defaultValue={v.gender ?? ""} className={inputClass}>
+        <Field label={t("gender")} name="gender" hint={genderLocked ? t("identityLocked") : t("genderHint")}>
+          {genderLocked && <input type="hidden" name="gender" value={v.gender ?? ""} />}
+          <select
+            id="gender"
+            name={genderLocked ? undefined : "gender"}
+            disabled={genderLocked}
+            defaultValue={v.gender ?? ""}
+            className={inputClass}
+          >
             <option value="">{t("genders.none")}</option>
             {GENDERS.map((g) => (
               <option key={g} value={g}>

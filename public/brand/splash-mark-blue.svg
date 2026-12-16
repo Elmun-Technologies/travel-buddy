@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Sayohatdosh"><rect width="96" height="96" rx="22" fill="#0A5CFF"/>
+<path d="M58.32 15.26 A18.0 18.0 0 1 0 48 48 A18.0 18.0 0 1 1 37.68 80.74" fill="none" stroke="#FFFFFF" stroke-width="13.0" stroke-linecap="round" stroke-dasharray="135.09 155.09" stroke-dashoffset="135.09">
+<animate attributeName="stroke-dashoffset" from="135.09" to="0" begin="0.25s" dur="0.9s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.65 0 0.35 1"/></path>
+<circle cx="65.61" cy="33.74" r="0" fill="#FFFFFF"><animate attributeName="r" values="0;10.03;8.5" keyTimes="0;0.7;1" dur="0.4s" fill="freeze"/></circle>
+<circle cx="30.39" cy="62.26" r="0" fill="#F3EE1C"><animate attributeName="r" values="0;10.62;8.5" keyTimes="0;0.65;1" begin="0.95s" dur="0.4s" fill="freeze"/></circle>
+</svg>

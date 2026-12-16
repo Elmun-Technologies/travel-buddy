@@ -19,11 +19,18 @@ export async function clientMeta() {
   };
 }
 
+/**
+ * Login limits: per account (10 per 10 min) and a generous per-IP ceiling. Mobile carriers put many
+ * people behind one address (CGNAT), so a tight IP limit would lock real users out during an ad burst.
+ */
+async function loginAllowed(ip: string, account: string) {
+  return (await rateLimit(`login:acct:${account}`, 10, 600)) && (await rateLimit(`login:ip:${ip}`, 300, 600));
+}
+
 /** Shared by widget callback and Mini App: rate-limit, upsert user, set cookie, pick next page. */
 export async function completeTelegramLogin(tg: TelegramUser, locale: Locale, source?: string) {
   const meta = await clientMeta();
-  if (!(await rateLimit(`login:ip:${meta.ip}`, 30, 600)))
-    return { ok: false as const, error: "rate_limited" };
+  if (!(await loginAllowed(meta.ip, `tg:${tg.id}`))) return { ok: false as const, error: "rate_limited" };
   const res = await loginWithTelegram(tg, locale);
   if (!res.ok) return res;
   await createSession(res.userId, meta);
@@ -39,8 +46,7 @@ export async function completeGoogleLogin(
   locale: Locale,
 ) {
   const meta = await clientMeta();
-  if (!(await rateLimit(`login:ip:${meta.ip}`, 30, 600)))
-    return { ok: false as const, error: "rate_limited" };
+  if (!(await loginAllowed(meta.ip, `g:${g.sub}`))) return { ok: false as const, error: "rate_limited" };
   const res = await loginWithGoogle(g.sub, g.email, locale);
   if (!res.ok) return res;
   await createSession(res.userId, meta);

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { idVerifications, travelerProfiles } from "@/db/schema";
 import { type DbOrTx, getDb } from "@/lib/db";
 import { deleteFile } from "@/lib/storage";
@@ -47,7 +47,25 @@ export async function listPendingIds() {
     .orderBy(asc(idVerifications.createdAt))
     .limit(100);
   const names = await getDisplayNames(rows.map((r) => r.userId));
-  return rows.map((r) => ({ ...r, name: names.get(r.userId) ?? "—" }));
+  // Birth date and gender decide 18+ and women-only groups: the reviewer compares them with the document.
+  const ids = rows.map((r) => r.userId);
+  const facts = ids.length
+    ? await getDb()
+        .select({
+          userId: travelerProfiles.userId,
+          birthDate: travelerProfiles.birthDate,
+          gender: travelerProfiles.gender,
+        })
+        .from(travelerProfiles)
+        .where(inArray(travelerProfiles.userId, ids))
+    : [];
+  const byUser = new Map(facts.map((f) => [f.userId, f]));
+  return rows.map((r) => ({
+    ...r,
+    name: names.get(r.userId) ?? "—",
+    birthDate: byUser.get(r.userId)?.birthDate ?? null,
+    gender: byUser.get(r.userId)?.gender ?? null,
+  }));
 }
 
 /** Storage key of one picture of a request (admin routes only). */

@@ -77,6 +77,10 @@ test.describe("trip flow", () => {
     await traveler.getByRole("button", { name: "Shikoyat qilish" }).click();
     await traveler.getByRole("button", { name: "Soxta e'lon" }).click();
     await expect(traveler.getByText("Rahmat. 24 soat ichida", { exact: false })).toBeVisible();
+    // Joining any group needs a verified phone (strangers travel together).
+    await sql`update users set phone_verified = true, phone = ${`+99894${String(base).slice(-7)}`}
+      where id = (select user_id from auth_accounts where provider='telegram' and provider_user_id=${String(base + 2)})`;
+    await traveler.reload();
     await traveler.getByRole("button", { name: "Men ham boraman!" }).click();
     await expect(traveler.getByText("So'rovingiz yuborildi", { exact: false })).toBeVisible();
 

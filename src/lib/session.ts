@@ -4,7 +4,7 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
-import { sessions, users } from "@/db/schema";
+import { authAccounts, sessions, users } from "@/db/schema";
 import { getDb } from "./db";
 
 const COOKIE = "tb_session";
@@ -50,7 +50,12 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const [row] = await getDb()
-    .select({ id: users.id, role: users.role, phoneVerified: users.phoneVerified })
+    .select({
+      id: users.id,
+      role: users.role,
+      phoneVerified: users.phoneVerified,
+      sessionCreatedAt: sessions.createdAt,
+    })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(
@@ -61,8 +66,29 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
         isNull(users.deletedAt),
       ),
     );
-  return row ?? null;
+  if (!row) return null;
+  const { sessionCreatedAt, ...user } = row;
+  if (user.role === "admin" && !(await adminStillValid(user.id, sessionCreatedAt))) user.role = "traveler";
+  return user;
 });
+
+const ADMIN_SESSION_HOURS = 12;
+
+/**
+ * Admin rights hold only while the person's Telegram id is still in ADMIN_TELEGRAM_IDS (removal works at
+ * once, without waiting for a new login) and only on a session younger than 12 hours: ID documents sit
+ * behind this, so a stolen 30-day cookie must not keep admin access. The person stays signed in as a
+ * traveler; signing in again with Telegram restores admin.
+ */
+async function adminStillValid(userId: string, sessionCreatedAt: Date) {
+  if (Date.now() - sessionCreatedAt.getTime() > ADMIN_SESSION_HOURS * 3_600_000) return false;
+  const [tg] = await getDb()
+    .select({ id: authAccounts.providerUserId })
+    .from(authAccounts)
+    .where(and(eq(authAccounts.userId, userId), eq(authAccounts.provider, "telegram")));
+  const list = (process.env.ADMIN_TELEGRAM_IDS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  return !!tg && list.includes(tg.id);
+}
 
 export async function destroySession() {
   const jar = await cookies();

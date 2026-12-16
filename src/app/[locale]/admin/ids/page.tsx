@@ -6,7 +6,11 @@ import { AdminButton } from "../ui";
 
 export default async function AdminIds() {
   await requireAdmin();
-  const [t, rows] = await Promise.all([getTranslations("admin"), listPendingIds()]);
+  const [t, tp, rows] = await Promise.all([
+    getTranslations("admin"),
+    getTranslations("profile"),
+    listPendingIds(),
+  ]);
   return (
     <>
       <Display className="text-[36px]">{t("idTitle")}</Display>
@@ -16,6 +20,9 @@ export default async function AdminIds() {
         <Panel key={r.id} className="flex flex-col gap-3">
           <div className="font-semibold">
             {r.name} · {r.createdAt.toISOString().slice(0, 16).replace("T", " ")}
+          </div>
+          <div className="text-sm text-muted-foreground">
+            {t("idBirth")}: {r.birthDate ?? "—"} · {t("idGender")}: {r.gender ? tp(`genders.${r.gender}`) : "—"}
           </div>
           <div className="grid grid-cols-2 gap-2">
             {(["doc", "selfie"] as const).map((k) => (

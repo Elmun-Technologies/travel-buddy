@@ -99,6 +99,9 @@ describe.runIf(run)("trip + join flow (db)", () => {
     expect((await listFeed(null, { page: 1, country: ["GE"] })).items.some((t) => t.id === id)).toBe(true);
 
     expect(await requestJoin(owner, id, null)).toEqual({ ok: false, error: "own_trip" });
+    // Every group needs a verified phone, mixed ones too.
+    expect(await requestJoin(joiner, id, "hi")).toEqual({ ok: false, error: "phone_required" });
+    expect(await verifyPhoneFromTelegram(base + 11, `+99890${String(base + 11).slice(-7)}`)).toBe("ok");
     expect(await requestJoin(joiner, id, "hi")).toEqual({ ok: true });
     expect(await requestJoin(joiner, id, "again")).toEqual({ ok: false, error: "already" });
     expect(await decideRequest(joiner, id, joiner, true)).toEqual({ ok: false, error: "forbidden" });

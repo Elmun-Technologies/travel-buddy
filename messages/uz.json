@@ -1175,6 +1175,8 @@
     "idDoc": "Hujjat",
     "idSelfie": "Selfi",
     "idHint": "Hujjatdagi ism va yosh profilga mos kelishini, selfidagi odam hujjatdagi odam ekanini tekshiring. Rasmlar qaror qilingach 30 kunda o'chadi.",
+    "idBirth": "Tug'ilgan sana (profil)",
+    "idGender": "Jins (profil)",
     "nav_clubs": "Klublar",
     "nav_agencies": "Agentliklar",
     "agOpen": "Tasdiqlash",

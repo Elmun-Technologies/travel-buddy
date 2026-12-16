@@ -13,7 +13,8 @@ import { ShareFriendCard, ShareIcon } from "@/components/trips/share";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { countryName, todayISO } from "@/lib/catalog";
-import { formatBudget, formatTripDates } from "@/lib/format";
+import { botUsername, formatBudget, formatTripDates } from "@/lib/format";
+import { PhoneGate } from "@/components/phone-gate";
 import { asLocale } from "@/lib/guard";
 import { isSampleTrip } from "@/lib/sample";
 import { countryPhoto } from "@/lib/photos";
@@ -629,6 +630,7 @@ async function JoinArea({
     },
     todayISO(),
   );
+  if (denied === "phone_required") return <PhoneGate bot={botUsername()} />;
   if (denied)
     return (
       <Panel className="text-muted-foreground">

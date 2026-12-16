@@ -12,7 +12,7 @@ import { personId, sendEvent } from "@/lib/analytics";
 import { acceptContact } from "@/modules/safety/service";
 import { completeLink } from "@/modules/telegram-group/service";
 
-const APP = process.env.APP_NAME || "Travel Buddy"; // the brand is never hardcoded in texts
+const APP = process.env.APP_NAME || "Sayohatdosh"; // the brand is never hardcoded in texts
 
 type Lang = "uz" | "ru" | "en";
 const LANGS: Lang[] = ["uz", "ru", "en"];
@@ -202,6 +202,7 @@ export function createBot(token: string, appUrl: string, apiRoot?: string) {
 
   bot.callbackQuery(/^lang:(uz|ru|en)$/, async (ctx) => {
     const l = ctx.match[1] as Lang;
+    if (chosen.size >= 10_000) chosen.clear(); // only a short-lived hint until they open the app
     chosen.set(ctx.from.id, l);
     await setTelegramLocale(ctx.from.id, l);
     await ctx.answerCallbackQuery({ text: T[l].languageSet });

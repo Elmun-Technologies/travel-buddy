@@ -39,10 +39,9 @@ export function joinDenied(trip: JoinTrip, u: Joiner, today = todayISO()): JoinD
   if (trip.status !== "open") return trip.status === "full" ? "full" : "not_open";
   if (trip.startDate <= today) return "started";
   if (trip.groupSizeMax != null && trip.approvedCount >= trip.groupSizeMax) return "full";
-  if (trip.womenOnly) {
-    if (u.gender !== "female") return "women_only";
-    if (!u.phoneVerified) return "phone_required";
-  }
+  if (trip.womenOnly && u.gender !== "female") return "women_only";
+  // Strangers travel together: everyone in a group has a verified phone, not only in women-only ones.
+  if (!u.phoneVerified) return "phone_required";
   const age = ageOn(u.birthDate, today);
   if ((trip.ageMin != null && age < trip.ageMin) || (trip.ageMax != null && age > trip.ageMax)) return "age";
   return null;

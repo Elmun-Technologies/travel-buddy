@@ -1175,6 +1175,8 @@
     "idDoc": "Document",
     "idSelfie": "Selfie",
     "idHint": "Check that the name and age match the profile and that the person in the selfie is the one on the document. Photos are erased 30 days after the decision.",
+    "idBirth": "Birth date (profile)",
+    "idGender": "Gender (profile)",
     "nav_clubs": "Clubs",
     "nav_agencies": "Agencies",
     "agOpen": "Verify",

@@ -11,7 +11,7 @@ export async function joinWaitlistAction(_prev: JoinResult | null, form: FormDat
   try {
     const h = await headers();
     const ip = clientIp(h);
-    if (!(await rateLimit(`waitlist:ip:${ip}`, 5, 3600))) return { ok: false, error: "rate_limited" };
+    if (!(await rateLimit(`waitlist:ip:${ip}`, 30, 3600))) return { ok: false, error: "rate_limited" };
     // Same-origin POST carries the full page URL in Referer → utm_source for marketing.
     let source: string | undefined;
     try {

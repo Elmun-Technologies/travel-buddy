@@ -102,7 +102,7 @@ export async function submitReel(userId: string, entryId: string, instagram: str
 /** The account people tag ("@travelbuddy"). INSTAGRAM_HANDLE once the brand account exists. */
 export const igHandle = () =>
   process.env.INSTAGRAM_HANDLE ||
-  `@${(process.env.APP_NAME || "Travel Buddy").toLowerCase().replace(/[^a-z0-9._]/g, "")}`;
+  `@${(process.env.APP_NAME || "Sayohatdosh").toLowerCase().replace(/[^a-z0-9._]/g, "")}`;
 
 /** Trips where the offer is open for this person and they haven't joined yet (track page, empty state). */
 export async function openOffers(userId: string) {

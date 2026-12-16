@@ -79,7 +79,12 @@ export type TripRow = {
   womenOnly: boolean;
 };
 
-/** Every 15 minutes (worker): find matches for fresh trips, then tell people (≤ 3 a day each). */
+/**
+ * Every 15 minutes (worker): find matches for fresh trips, then tell people (≤ 3 a day each).
+ * Older open trips are looked at again when someone new could fit them: a "sherik izlayapman" note
+ * or a profile (dream destinations) for that country in the last hour. Without that, a person who
+ * signs up today never hears about a trip opened last week. Suggestions already made are skipped.
+ */
 export async function runMatching(db: Db) {
   const fresh = await db.execute<{
     id: string;
@@ -97,10 +102,15 @@ export async function runMatching(db: Db) {
   }>(sql`
     select id, owner_user_id, destination_country, start_date::text, end_date::text, date_flex_days,
       budget_min, budget_max, travel_styles, age_min, age_max, women_only
-    from trips
-    where kind = 'independent' and status = 'open' and created_at > now() - interval '3 days'
+    from trips t
+    where kind = 'independent' and status = 'open'
       and start_date > ${todayISO()}::date and id::text not like ${`${SEED_PREFIX}%`}
-    order by created_at desc limit 50`);
+      and (created_at > now() - interval '3 days'
+        or exists (select 1 from travel_intents i where i.status = 'active'
+          and i.destination_country = t.destination_country and i.updated_at > now() - interval '1 hour')
+        or exists (select 1 from traveler_profiles p
+          where p.dream_destinations @> array[t.destination_country] and p.updated_at > now() - interval '1 hour'))
+    order by created_at desc limit 200`);
   let stored = 0;
   for (const f of fresh) {
     const trip: TripRow = {

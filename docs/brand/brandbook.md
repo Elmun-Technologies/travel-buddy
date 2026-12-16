@@ -162,8 +162,37 @@ Matnlar SVG ichida tahrirlanadigan `<text>`; fotolar `templates/photos/` (Unspla
 - Ilova ikonkasi: `logo/sayohatdosh-app-icon.svg`; favicon: `logo/favicon.svg`.
 - Bot xabarlari: ovoz qoidalari bilan bir xil, emoji yoʻq, har xabarda bitta tugma.
 
-## 11. Ochiq savollar
+## 11. Harakat (animatsiya)
 
-1. Logo yoʻnalishini tasdiqlash (A tavsiya).
+Hikoya har doim bir xil: **avval siz (birinchi nuqta) → yoʻl chiziladi → sayohatdoshingiz qoʻshiladi (urgʻu nuqta) → nom ochiladi.**
+
+- Davomiylik: logo 2–3 s; Reels intro 1,3 s; yakuniy karta 2,6 s; interfeys harakatlari 180–300 ms.
+- Egri chiziqlar: yoʻl — ease-in-out; nuqtalar — 10–25% oshib, keyin oʻrnashadi (overshoot); siljish — ease-out-expo.
+- Qilinmaydi: aylantirish, porlash, 3D, glitch, sekundiga 3 martadan koʻp chaqnash, kuchli motion blur.
+- Ovoz (ixtiyoriy): yumshoq "tik" (nuqta) va qisqa "swoosh" (yoʻl), musiqadan past.
+
+| Fayl (`motion/`)                      | Format                      | Qayerda                                                           |
+| ------------------------------------- | --------------------------- | ----------------------------------------------------------------- |
+| reveal-A-s-yol(.mp4/.gif), -blue      | 1080×1080, 3 s              | Reels, prezentatsiya, sayt                                        |
+| reveal-B-juft-pin, reveal-C-birga     | 1080×1080                   | faqat tanlov uchun                                                |
+| reels-intro-alpha.mov (+ preview.mp4) | 1080×1920, ProRes 4444 alfa | Reels boshi: koʻk panel yuqoriga ketib videoni ochadi             |
+| reels-outro.mp4                       | 1080×1920, 2,6 s            | Reels oxiri (yakuniy karta)                                       |
+| story-sticker-alpha.mov / .webm       | 1080×1920 alfa              | Stories va video ustiga shior stikeri                             |
+| loader.svg / .webm / .gif             | loop 1,8 s                  | Mini App va sayt yuklanishi: ikki nuqta yoʻl oʻrtasida uchrashadi |
+| reveal-mark.svg, splash-mark-blue.svg | animatsiyali SVG            | sayt va Mini App splash                                           |
+| telegram-sticker.webm                 | 512 px, 2,95 s, VP9, ~35 KB | Telegram video stiker                                             |
+
+Lottie kerak boʻlsa (mobil ilova), shu harakatlar After Effects'da qayta yigʻilib Bodymovin bilan eksport qilinadi.
+
+## 12. Brend amalda (`applications/`)
+
+- **Vizitka** 90×50 mm: old tomoni koʻk, shior va katta belgi; orqa tomoni oq, logo, ism, aloqa, QR.
+- **Tekshirilgan hamkor belgisi**: faqat litsenziyasi va sharhlari tekshirilgan agentliklarga; agentlik logosi yonida, undan kichik.
+- **Xat imzosi**: belgi, ism, lavozim, shior (koʻk).
+- **Merch**: qora futbolka (oq belgi + sariq nuqta), tabiiy mato sumka (shior + kichik belgi), 4 rangli dumaloq stikerlar 5 sm.
+
+## 13. Ochiq savollar
+
+1. Logo yoʻnalishini tasdiqlash (A tavsiya) — animatsiyalarini koʻrib tanlang.
 2. Tovar belgisi (Intellektual mulk agentligi) va `sayohatdosh.uz`, `@sayohatdosh` bandligini tekshirish — pullik qadamlar sizning roziligingiz bilan.
 3. Kontent konveyerining muqova skriptini shu qoidalarga moslash (hozirgi muqova soya va boshqa sariq rangdan foydalanadi).

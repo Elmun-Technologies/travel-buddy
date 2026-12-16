@@ -31,6 +31,7 @@ To'liq qoidalar: `docs/brand/brandbook.md` (platforma, ovoz, logo, rang, shrift,
 - Ikonkalar: `src/app/icon.svg`, `src/app/apple-icon.png`, `src/app/favicon.ico` (16–48 px uchun qalinroq chiziq).
 - Ko'k (#0A5CFF) — brend rangi; sariq (#F3EE1C) — faqat bitta urg'u; sariq matn oq/kulrang fonda ishlatilmaydi.
 - Wordmark egri chiziqlarga aylantirilgan, uni Inter Tight bilan qayta termang.
+- Harakat: `public/brand/loader.svg` (yuklanish, ikki nuqta uchrashadi), `reveal-mark.svg` va `splash-mark-blue.svg` (logo paydo bo'lishi, SMIL). Qoidalar: `docs/brand/brandbook.md` §11.
 
 ## Komponentlar
 

@@ -31,7 +31,8 @@ export default async function Landing() {
   const t = await getTranslations("landing");
   const tl = await getTranslations("legal");
   const locale = await getLocale();
-  const start = "/api/bot"; // → t.me/<bot> (runtime env)
+  // → t.me/<bot>?start=src_seo_landing_<place> (bot name is runtime env, the code says which button).
+  const start = (place: string) => `/api/bot?src=src_seo_landing_${place}`;
 
   return (
     <div className="min-h-full p-4">
@@ -70,7 +71,7 @@ export default async function Landing() {
                 </Link>
               ))}
             </span>
-            <a href={start} className={cn(pill, "bg-ink text-white")}>
+            <a href={start("nav")} className={cn(pill, "bg-ink text-white")}>
               {t("nav.start")}
               <ArrowIcon className="size-[18px]" />
             </a>
@@ -94,7 +95,7 @@ export default async function Landing() {
             <div className="flex flex-col gap-6">
               <p className="max-w-[520px] text-lg leading-relaxed text-muted-foreground">{t("hero.lead")}</p>
               <div className="flex flex-wrap gap-2">
-                <a href={start} className={cn(pill, "bg-ink text-white")}>
+                <a href={start("hero")} className={cn(pill, "bg-ink text-white")}>
                   {t("hero.cta")}
                 </a>
                 <a href="#how" className={pill}>
@@ -298,7 +299,7 @@ export default async function Landing() {
               </div>
             ))}
             <a
-              href={start}
+              href={start("clubs")}
               className="press flex flex-col justify-between gap-5 rounded-[22px] bg-ink p-6 text-white"
             >
               <div className="font-display text-[26px]">{t("clubs.open")}</div>
@@ -379,7 +380,7 @@ export default async function Landing() {
           style={auto(420)}
         >
           <h2 className="font-display text-[clamp(44px,6vw,88px)]">{t("final.title")}</h2>
-          <WaitlistForm botUrl={start} nowLabel={t("final.now")} />
+          <WaitlistForm botUrl={start("final")} nowLabel={t("final.now")} />
         </section>
 
         <footer className="flex flex-wrap justify-between gap-3 px-2 py-6 text-sm text-muted-foreground">

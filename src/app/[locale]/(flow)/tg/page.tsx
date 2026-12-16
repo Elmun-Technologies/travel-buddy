@@ -20,7 +20,12 @@ export default function TelegramEntry() {
       const res = await fetch("/api/auth/telegram/webapp", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ initData: app.initData, locale }),
+        // ?src= comes from the bot's own buttons after /start src_… (validated on the server).
+        body: JSON.stringify({
+          initData: app.initData,
+          locale,
+          source: new URLSearchParams(window.location.search).get("src") ?? undefined,
+        }),
       }).catch(() => null);
       const data = res?.ok ? ((await res.json()) as { next?: string }) : null;
       if (data?.next) window.location.replace(data.next);

@@ -18,8 +18,12 @@ import type { TelegramUser } from "./telegram";
 export type LoginResult = { ok: true; userId: string; isNew: boolean } | { ok: false; error: "suspended" };
 
 /** Finds or creates the user behind a verified Telegram identity. */
-export async function loginWithTelegram(tg: TelegramUser, locale: string): Promise<LoginResult> {
-  const res = await findOrCreate(tg, locale);
+export async function loginWithTelegram(
+  tg: TelegramUser,
+  locale: string,
+  source: string | null = null,
+): Promise<LoginResult> {
+  const res = await findOrCreateBy("telegram", String(tg.id), locale, source);
   if (res.ok) await syncAdminRole(res.userId, tg.id);
   return res;
 }
@@ -35,17 +39,14 @@ export const isAdminTelegramId = (id: number | string, list = process.env.ADMIN_
 const syncAdminRole = (userId: string, telegramId: number) =>
   setAdminRole(userId, isAdminTelegramId(telegramId));
 
-async function findOrCreate(tg: TelegramUser, locale: string): Promise<LoginResult> {
-  return findOrCreateBy("telegram", String(tg.id), locale);
-}
-
 /** Sign in with Google: the same account for the same Google id; a verified email is kept on the user. */
 export async function loginWithGoogle(
   sub: string,
   email: string | null,
   locale: string,
+  source: string | null = null,
 ): Promise<LoginResult> {
-  const res = await findOrCreateBy("google", sub, locale);
+  const res = await findOrCreateBy("google", sub, locale, source);
   if (res.ok && res.isNew && email) await setEmail(res.userId, email);
   return res;
 }
@@ -76,6 +77,7 @@ async function findOrCreateBy(
   provider: "telegram" | "google",
   uid: string,
   locale: string,
+  source: string | null,
 ): Promise<LoginResult> {
   return getDb().transaction(async (tx) => {
     const [acc] = await tx
@@ -92,7 +94,8 @@ async function findOrCreateBy(
       }
       return { ok: true, userId: acc.userId, isNew: false };
     }
-    const userId = await createUser(tx, locale);
+    // First touch: only a brand-new account gets a source; existing accounts keep theirs.
+    const userId = await createUser(tx, locale, source);
     await tx.insert(authAccounts).values({ userId, provider, providerUserId: uid });
     return { ok: true, userId, isNew: true };
   });

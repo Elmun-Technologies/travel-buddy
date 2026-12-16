@@ -1,0 +1,203 @@
+{
+  "nav": {
+    "label": "Site sections",
+    "home": "Home",
+    "how": "How it works",
+    "agencies": "For agencies",
+    "faq": "FAQ",
+    "guides": "Guides",
+    "safety": "Safety",
+    "start": "Start in Telegram",
+    "breadcrumbs": "You are here"
+  },
+  "how": {
+    "metaTitle": "How it works: find a travel companion in 3 steps | {app}",
+    "metaDescription": "Find people, join a group, ask a verified agency for a tour. Telegram, phone and ID badges, women-only groups, a page for your family and SOS.",
+    "kicker": "How it works",
+    "title": "Don't travel alone: three steps",
+    "lead": "{app} is a free service for finding verified travel companions and groups. Everything works inside Telegram, nothing to install. It is not a dating app.",
+    "steps": [
+      {
+        "h": "Find people",
+        "p": "Tell us where, when and on what budget you want to go. We show matching people and groups by destination, dates, budget, style and age — and explain why they match."
+      },
+      {
+        "h": "Join a trip",
+        "p": "Tap “I'm in!” on a trip you like; the organiser accepts or declines. No matching trip? Open your own. Accepted members get a group chat, a plan and shared costs in one place."
+      },
+      {
+        "h": "Book with an agency",
+        "p": "Want a ready-made tour? Send a request for a verified agency's tour. The agency contacts you and confirms the booking. The contract and payment are between you and the agency — the platform never holds money."
+      }
+    ],
+    "badgesTitle": "You see who you travel with",
+    "badgesLead": "Profiles show verification badges. A verified phone is required to join any group.",
+    "badges": [
+      {
+        "h": "Telegram ✓",
+        "p": "The main sign-in is Telegram: the account is tied to a real Telegram profile."
+      },
+      {
+        "h": "Phone ✓",
+        "p": "The number is confirmed with the bot's “Share my number” button. The number itself is never shown to anyone."
+      },
+      {
+        "h": "ID ✓",
+        "p": "Optional: a person checks your passport and selfie. The photos are stored privately and deleted 30 days after the decision; only the status stays."
+      }
+    ],
+    "womenTitle": "Women-only groups",
+    "womenText": "If the organiser marks a trip “Women only”, only users whose profile says female and whose phone is verified can join. The rule is enforced on the server, and it can't be switched off once women have joined.",
+    "familyTitle": "A page for your family",
+    "familyText": "Send your parents or a trusted person a link to your trip: where and when, who organises it, how many verified people are in the group, your “All good” check-ins. Other members' profiles are not shown. The link closes a week after the trip ends.",
+    "sosTitle": "SOS and emergency numbers",
+    "sosText": "During a trip, hold the SOS button for 3 seconds and your location goes straight to your group and your trusted people. The same screen lists the emergency numbers of the country you are in.",
+    "rulesTitle": "Rules",
+    "rules": [
+      "Adults only: date of birth is required and must be 18+.",
+      "Messaging for dating is not allowed — such reports reach the admins immediately.",
+      "Every profile, trip and message has “Report” and “Block”. Blocked people never see each other anywhere."
+    ],
+    "ctaTitle": "Start your first trip",
+    "ctaText": "Open the bot, fill in your profile and see matching groups. Finding a companion and joining is free.",
+    "cta": "Start in Telegram",
+    "moreFaq": "Frequently asked questions",
+    "moreSafety": "Safety rules"
+  },
+  "agencies": {
+    "metaTitle": "For travel agencies: fill your groups, get verified requests | {app}",
+    "metaDescription": "Verified agencies list tours and get requests from travellers with a verified phone. Contact details open when you accept a request; the platform never holds money.",
+    "kicker": "For travel agencies",
+    "title": "We help you fill your group",
+    "lead": "Travellers come here to find companions and groups. A verified agency lists its tour, and it shows up for forming groups and individual travellers.",
+    "whyTitle": "Why list here",
+    "why": [
+      {
+        "h": "Fill your groups",
+        "p": "Your tour appears on the destination page and in the trip feed, in front of people looking for companions for those destinations and dates."
+      },
+      {
+        "h": "Requests only from verified people",
+        "p": "To send a request, a traveller needs a phone verified through the bot and a completed profile. One active request per person per tour."
+      },
+      {
+        "h": "Contact opens when you accept",
+        "p": "When you accept a request, the traveller's phone and a private chat with them open. So every delivered request is counted precisely."
+      },
+      {
+        "h": "Money stays between you and the client",
+        "p": "The platform takes no payments and holds no money. The contract, price and payment are between the agency and the traveller. You only mark the booking status."
+      }
+    ],
+    "verifyTitle": "How verification works",
+    "verify": [
+      {
+        "h": "Details",
+        "p": "Agency name, legal name, tax ID (STIR/INN), phone, website and city. Your own phone must be verified to register."
+      },
+      {
+        "h": "Documents",
+        "p": "Upload photos of your licence or registration documents (up to 6). They are kept in private storage and only an admin sees them."
+      },
+      {
+        "h": "Admin decision",
+        "p": "An admin reviews the documents and approves the agency. Then you can add tours, and they are visible to everyone with a “verified agency” label."
+      }
+    ],
+    "panelTitle": "In the agency dashboard",
+    "panel": [
+      "Create and edit tours: destination, dates, programme, price, what is and isn't included, seats, refund terms.",
+      "Requests: accept or decline, chat with the traveller.",
+      "Mark the booking status; a cancelled booking returns the seat.",
+      "Simple stats: views, requests, bookings, fill rate."
+    ],
+    "freeTitle": "Free for now",
+    "freeText": "Right now the platform does not charge agencies. Requests and bookings are recorded. If the terms change, we will tell you in advance.",
+    "cta": "Register your agency",
+    "ctaNote": "First sign in with Telegram and verify your phone, then fill in the agency details."
+  },
+  "faq": {
+    "metaTitle": "FAQ: safety, verification, women-only groups | {app}",
+    "metaDescription": "Is it safe, is it a dating app, is it free, who sees my phone number, can I trust an agency, can my parents follow my trip — short, precise answers.",
+    "title": "Frequently asked questions",
+    "lead": "Short answers to what travellers ask most. Didn't find yours? Write to us from the Help page.",
+    "items": [
+      {
+        "q": "Is it safe to travel with people I don't know?",
+        "a": "Nobody can fully guarantee safety, but some things lower the risk. Every profile shows Telegram, phone and optional ID verification badges; a verified phone is required to join any group; the service is for adults (18+) only. Any profile, trip or message can be reported or blocked, and during a trip there is an SOS button and a page for your family."
+      },
+      {
+        "q": "Is this a dating app?",
+        "a": "No. People here look for travel companions and groups. Messaging for dating or personal relationships is against the rules. A “Looking for dates” report reaches the admins immediately, and a trip or message reported by three different people is hidden automatically."
+      },
+      {
+        "q": "Who can join a women-only group?",
+        "a": "Only users whose profile says female and whose phone is verified. The rule is checked on the server and again when a request is approved. Date of birth and gender can't be changed after they are first saved, and “Women only” can't be switched off once women have joined."
+      },
+      {
+        "q": "Is it free?",
+        "a": "For travellers, finding a companion, opening a trip and joining a group are free. If you buy an agency tour, you agree the price and payment directly with the agency."
+      },
+      {
+        "q": "How does verification work?",
+        "a": "You sign in with Telegram. Your phone is confirmed with the bot's “Share my number” button, and we check that the number is yours. ID verification is optional: you send a photo of your passport or ID card and a selfie with it, and a person reviews them."
+      },
+      {
+        "q": "Who can see my phone number?",
+        "a": "Your number is never shown publicly — others only see the “Phone ✓” badge. If you send a request for an agency tour, the agency sees your number only after it accepts the request."
+      },
+      {
+        "q": "Where are my ID documents kept?",
+        "a": "In private storage. Only the reviewing admin sees them, and they are deleted within 30 days of the decision. Only the status (approved or declined) stays in the database."
+      },
+      {
+        "q": "Can I trust an agency?",
+        "a": "Before listing tours, an agency uploads its licence or registration documents and an admin reviews and approves them. Still, check the contract, refund terms and payment receipt yourself before paying — we have a separate guide for that."
+      },
+      {
+        "q": "How do I choose an umrah company?",
+        "a": "Since 2024, umrah trips are organised under a separate licence (Spot.uz, 04.11.2026). Before paying, ask the company for its licence — an honest company will show it. Step-by-step checks are in the umrah guide."
+      },
+      {
+        "q": "Do I pay through the platform?",
+        "a": "No. The platform takes no payments and never holds money. For an agency tour, the contract and money are between the traveller and the agency. The app only calculates group expenses — the money stays with you."
+      },
+      {
+        "q": "What if something goes wrong during the trip?",
+        "a": "If your life is in danger, call the local emergency service first — the numbers are on the SOS screen. Hold the SOS button for 3 seconds and your location goes to your group and trusted people. Report or block anyone causing trouble: reports are reviewed within 24 hours."
+      },
+      {
+        "q": "Can my parents follow my trip?",
+        "a": "Yes, if you want them to. From the trip room you send a link to the family page: it shows where and when, the organiser, the group size, your “All good” check-ins and SOS; you can also share your location for 1 hour. Other members' profiles are not shown, and the link closes a week after the trip ends."
+      },
+      {
+        "q": "How do I delete my account?",
+        "a": "There is a “Delete account” button on your profile page. If you sign in again within 30 days, everything is restored. After 30 days your personal data is erased for good."
+      }
+    ],
+    "moreTitle": "Still have a question?",
+    "moreText": "Write to us from the Help page or read the safety rules."
+  },
+  "guides": {
+    "metaTitle": "Travel guides: preparation, tour companies, safety | {app}",
+    "metaDescription": "Practical guides: your first trip abroad, checking a tour company before paying, staying safe travelling solo, umrah licences and agreeing things with a travel companion.",
+    "title": "Guides",
+    "lead": "Practical things to know before you go. Every figure and fact comes with its source and date.",
+    "read": "Read",
+    "updated": "Updated: {date}",
+    "source": "Source: {source}, {date}",
+    "sourcesNote": "Rules and prices change. Check the official source before an important decision.",
+    "related": "Useful pages",
+    "otherGuides": "More guides",
+    "destinationsTitle": "Destinations",
+    "destinationLink": "Travel companions: {country}",
+    "guidesForDestination": "Getting ready"
+  },
+  "seo": {
+    "visaTitle": "Visas for Uzbek passport holders: where to go visa-free | {app}",
+    "visaDescription": "Visa status by country for Uzbekistan passport holders, document checklists and how long you can stay. Each entry shows the date it was checked.",
+    "priceTitle": "{country} trip cost: real price per person | {app}",
+    "priceDescription": "How much a trip to {country} costs per person: the usual price by room type and where the money goes.",
+    "tripDescription": "Group trip to {country}: {dates}. Travel with verified travellers."
+  }
+}

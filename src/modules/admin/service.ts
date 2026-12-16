@@ -21,6 +21,7 @@ import { type DbOrTx, getDb } from "@/lib/db";
 import { emit } from "@/modules/chat/service";
 import { decideAgency } from "@/modules/agencies/service";
 import { decideLicence } from "@/modules/agencies/licence";
+import { resetMfa } from "@/modules/admin-mfa/service";
 import { setClubStatus } from "@/modules/clubs/service";
 import { decideId } from "@/modules/verification/service";
 import type { AdminOp } from "./schema";
@@ -119,6 +120,12 @@ export async function applyAdminOp(adminId: string, op: AdminOp, ip: string | nu
       case "licence.revoke": {
         const decision = op.op.split(".")[1] as "approve" | "reject" | "revoke";
         if (!(await decideLicence(tx, adminId, op.id, decision, op.note ?? null))) return false;
+        target = op.id;
+        break;
+      }
+      case "mfa.reset": {
+        if (op.id === adminId) return false; // your own: use a recovery code instead
+        if (!(await resetMfa(tx, op.id))) return false;
         target = op.id;
         break;
       }

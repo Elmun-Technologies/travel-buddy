@@ -27,6 +27,8 @@ export const adminOp = z.discriminatedUnion("op", [
     id,
     note: opt(z.string().trim().max(300)),
   }),
+  // another admin lost their authenticator: they set it up again on next sign-in
+  z.object({ op: z.literal("mfa.reset"), id }),
   z.object({
     op: z.literal("visa.save"),
     destination: country,

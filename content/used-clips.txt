@@ -1,0 +1,8 @@
+# Ishlatilgan kadrlar ro'yxati. Bir klip ikki marta ishlatilmaydi (bitta videoda bir necha kesim — mumkin).
+# format: sana | video id | manba | asset id / fayl | litsenziya | izoh
+2026-12-16 | 01-dadang-ruxsat | adobe-stock | 362395800 | free (0 kredit), litsenziyalangan 16.12.2026 | "Young asian girl messaging on smartphone while relaxing on sofa at home" — hook, 14-16 s, 28-30 s, muqova
+2026-12-16 | 01-dadang-ruxsat | repo public/photos | istanbul-galata | Unsplash License (CREDITS.md) | 2.6-5 s, 10-13 s fon, 32-34 s, end card fon
+2026-12-16 | 01-dadang-ruxsat | repo public/photos | tbilisi-city | Unsplash License | 5-10 s
+2026-12-16 | 01-dadang-ruxsat | repo public/photos | summit-group | Unsplash License | 16-19 s (xira fon)
+2026-12-16 | 01-dadang-ruxsat | repo public/photos | hike-group | Unsplash License | 19-22 s
+2026-12-16 | 01-dadang-ruxsat | repo public/photos | samarkand | Unsplash License | 25-28 s, 30-32 s (xira fon)

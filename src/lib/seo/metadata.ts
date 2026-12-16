@@ -8,6 +8,27 @@ export const siteBase = () => (process.env.APP_URL ?? "").replace(/\/$/, "");
 /** Default share picture: a licensed group photo, already a JPEG for link-preview bots (public/og). */
 export const DEFAULT_OG_IMAGE = { url: "/og/photos/hike-group.jpg", width: 1200, height: 797 } as const;
 
+/** JPEG copies of our licensed photos for link previews (public/og/photos): name → size. */
+export const OG_PHOTOS: Record<string, { width: number; height: number }> = {
+  almaty: { width: 1200, height: 675 },
+  batumi: { width: 1200, height: 900 },
+  campfire: { width: 1200, height: 675 },
+  cappadocia: { width: 1200, height: 675 },
+  dubai: { width: 1200, height: 675 },
+  gergeti: { width: 1200, height: 800 },
+  "hike-group": { width: 1200, height: 797 },
+  "istanbul-galata": { width: 1200, height: 800 },
+  kazbek: { width: 1200, height: 768 },
+  samarkand: { width: 1200, height: 800 },
+  "summit-group": { width: 1200, height: 800 },
+};
+
+/** Share picture for one of our photos, if a JPEG copy exists. */
+export function ogPhoto(name: string | undefined, alt: string) {
+  const size = name ? OG_PHOTOS[name] : undefined;
+  return size ? { url: `/og/photos/${name}.jpg`, ...size, alt } : undefined;
+}
+
 const OG_LOCALE = { uz: "uz_UZ", ru: "ru_RU", en: "en_US" } as const;
 
 /** canonical + hreflang (uz/ru/en and x-default → uz) for a path without the locale prefix. */

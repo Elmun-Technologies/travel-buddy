@@ -1,0 +1,448 @@
+openapi: 3.1.0
+info:
+  title: Travel Buddy API
+  version: "1.0.0"
+  summary: JSON API for the native app and future partners.
+  description: |
+    Version 1 of the public JSON API. The website and the Telegram Mini App do not use it: they call
+    the same services directly from the server. Every endpoint here goes through those services, so
+    visibility, block, women-only and phone rules are identical to the web.
+
+    **Auth.** Bearer tokens only (`Authorization: Bearer <token>`), issued by
+    `POST /auth/telegram` after a verified Telegram login. Tokens are valid 30 days and can be revoked.
+    No cookies are read, so there is no CSRF surface; no CORS headers are sent (browsers on other
+    sites cannot read responses). A present but invalid `Authorization` header is always `401`, even on
+    endpoints that also work anonymously.
+
+    **Responses.** Success: `{ "data": ... }` (lists add `nextCursor`). Error:
+    `{ "error": { "code": "...", "fields": { "<field>": ["<code>"] } } }` (`fields` only on validation
+    errors). Error codes match the website's (`women_only`, `phone_required`...), so clients can reuse
+    the same translations.
+
+    **Limits.** 300 requests/min per IP and 120 requests/min per token (`429 rate_limited`); joining and
+    signing in share their limits with the website.
+
+    **Money** is in minor units (cents) with an ISO currency code. **Dates** are `YYYY-MM-DD`.
+
+    **Versioning.** Additive changes (new fields, endpoints, error codes) stay in v1; clients must
+    ignore unknown fields. Breaking changes go to `/api/v2`, with v1 kept for at least 6 months.
+servers:
+  - url: /api/v1
+security:
+  - bearer: []
+tags:
+  - name: auth
+  - name: me
+  - name: trips
+  - name: destinations
+
+paths:
+  /auth/telegram:
+    post:
+      tags: [auth]
+      summary: Exchange a verified Telegram login for a bearer token
+      description: |
+        Send exactly one proof: `initData` (Telegram Mini App `Telegram.WebApp.initData`) or `widget`
+        (the signed fields returned by the Telegram Login Widget: `id`, `first_name`, `username`,
+        `photo_url`, `auth_date`, `hash`...). Proofs older than 24 hours are rejected. The account is
+        created on first login (as on the website). There is no password login.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                initData: { type: string, maxLength: 4096 }
+                widget:
+                  type: object
+                  additionalProperties: { oneOf: [{ type: string }, { type: number }] }
+                client:
+                  type: string
+                  pattern: "^[a-z0-9._-]{1,40}$"
+                  description: Free label of the app asking, e.g. `ios`, `android`.
+                locale: { type: string, enum: [uz, ru, en] }
+      responses:
+        "201":
+          description: Token issued. The raw token is shown only once; store it in the device keychain.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [token, tokenType, expiresAt, user]
+                    properties:
+                      token: { type: string, description: 43-character opaque token }
+                      tokenType: { type: string, const: Bearer }
+                      expiresAt: { type: string, format: date-time }
+                      expiresInDays: { type: integer, const: 30 }
+                      user:
+                        type: object
+                        properties:
+                          id: { type: string, format: uuid }
+                          isNew: { type: boolean }
+                          hasProfile: { type: boolean, description: false → run onboarding }
+        "401": { $ref: "#/components/responses/Error", description: "`invalid_telegram_signature`" }
+        "403": { $ref: "#/components/responses/Error", description: "`suspended`" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error", description: "`unavailable` (bot not configured)" }
+
+  /auth/token:
+    delete:
+      tags: [auth]
+      summary: Sign this device out (revoke the current token)
+      responses:
+        "200":
+          description: Revoked.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: object, properties: { revoked: { type: boolean, const: true } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /me:
+    get:
+      tags: [me]
+      summary: The signed-in person
+      responses:
+        "200":
+          description: Account flags and own profile (`null` until onboarding is done).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Me" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /feed:
+    get:
+      tags: [trips]
+      summary: Open trips, soonest first
+      description: |
+        Same filters and rules as the website feed: public, open or full, not started yet; trips owned
+        by someone on either side of a block with the viewer are left out. Signed in with no filter →
+        trips that fit the person's onboarding answers (`personalized: true`); `all=1` turns that off.
+        Unknown filter values are ignored, as on the website. Pages are keyset-based: pass `nextCursor`
+        back as `cursor`; rows added meanwhile never repeat or go missing.
+      security: [{}, { bearer: [] }]
+      parameters:
+        - {
+            name: country,
+            in: query,
+            schema: { type: string },
+            description: "ISO codes, comma-separated (`GE,TR`)",
+          }
+        - { name: month, in: query, schema: { type: string, pattern: "^\\d{4}-(0[1-9]|1[0-2])$" } }
+        - {
+            name: date,
+            in: query,
+            schema: { type: string, format: date },
+            description: Trips running that day (± flex days),
+          }
+        - {
+            name: budget,
+            in: query,
+            schema: { type: integer, minimum: 1 },
+            description: Max budget per person,
+            major units (USD),
+          }
+        - { name: style, in: query, schema: { type: string }, description: "Travel styles, comma-separated" }
+        - {
+            name: visa,
+            in: query,
+            schema: { type: string, enum: [free] },
+            description: No visa needed for an Uzbek passport,
+          }
+        - { name: all, in: query, schema: { type: string, enum: ["1"] }, description: Don't personalize }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        "200":
+          description: A page of trips.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, nextCursor, personalized]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/TripCard" } }
+                  nextCursor: { type: [string, "null"] }
+                  personalized: { type: boolean }
+        "400": { $ref: "#/components/responses/Error", description: "`invalid_cursor` or `invalid` (limit)" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /trips/{id}:
+    get:
+      tags: [trips]
+      summary: One trip
+      description: |
+        Visible exactly as on the website: hidden or draft trips only to their owner, nothing across a
+        block (either direction), unlisted trips by direct id. Anything else is `404`.
+      security: [{}, { bearer: [] }]
+      parameters: [{ $ref: "#/components/parameters/TripId" }]
+      responses:
+        "200":
+          description: The trip.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/TripDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /trips/{id}/join:
+    post:
+      tags: [trips]
+      summary: Ask to join a group ("Men ham boraman")
+      description: |
+        The organizer approves or declines later. Server-side rules: a profile is required, a verified
+        phone is required for every group, women-only groups accept women only, age range, not full,
+        not started, not your own trip, no block. Agency tours use the lead flow (not in v1 yet).
+      parameters: [{ $ref: "#/components/parameters/TripId" }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message: { type: string, maxLength: 500 }
+      responses:
+        "201":
+          description: Request sent.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: object, properties: { status: { type: string, const: requested } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/Error", description: Not found or not visible to you }
+        "409":
+          $ref: "#/components/responses/Error"
+          description: "Refused; `code` is a JoinDenied value, `profile_required` or `agency_trip`"
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /destinations/{country}:
+    get:
+      tags: [destinations]
+      summary: Visa rule, typical prices and forming groups for a country
+      security: [{}, { bearer: [] }]
+      parameters:
+        - { name: country, in: path, required: true, schema: { type: string, pattern: "^[A-Za-z]{2}$" } }
+      responses:
+        "200":
+          description: The destination.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Destination" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/Error", description: Unknown country }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+
+  parameters:
+    TripId: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ValidationError:
+      description: "`invalid` with per-field message codes"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: "`unauthorized`: missing, malformed, expired or revoked token"
+      headers:
+        WWW-Authenticate: { schema: { type: string } }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code]
+          properties:
+            code: { type: string, examples: [not_found, unauthorized, women_only, phone_required] }
+            fields:
+              type: object
+              additionalProperties: { type: array, items: { type: string } }
+
+    JoinDenied:
+      type: string
+      enum:
+        [
+          own_trip,
+          not_open,
+          started,
+          full,
+          already,
+          blocked,
+          age,
+          women_only,
+          phone_required,
+          profile_required,
+          agency_trip,
+        ]
+
+    Money:
+      type: object
+      properties:
+        min: { type: [integer, "null"], description: Minor units }
+        max: { type: [integer, "null"], description: Minor units }
+        currency: { type: string, enum: [USD, EUR, UZS] }
+
+    TripCard:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [independent, agency] }
+        title: { type: string }
+        country: { type: string, description: ISO 3166-1 alpha-2 }
+        city: { type: [string, "null"] }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        datePrecision: { type: string, enum: [exact, month] }
+        dateFlexDays: { type: integer }
+        budget: { $ref: "#/components/schemas/Money" }
+        styles: { type: array, items: { type: string } }
+        groupSizeMax: { type: [integer, "null"] }
+        approvedCount:
+          { type: integer, description: Approved members incl. organizer (booked seats for agency tours) }
+        spotsLeft: { type: [integer, "null"] }
+        womenOnly: { type: boolean }
+        ageMin: { type: [integer, "null"] }
+        ageMax: { type: [integer, "null"] }
+        status: { type: string, enum: [draft, open, full, closed, completed, hidden] }
+        organizer:
+          type: [object, "null"]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: [string, "null"] }
+        publicCode: { type: [string, "null"], description: "Share code: /{locale}/t/{code}" }
+        isTest: { type: boolean, description: Seed data outside production }
+
+    TripDetail:
+      allOf:
+        - $ref: "#/components/schemas/TripCard"
+        - type: object
+          properties:
+            description: { type: [string, "null"] }
+            accommodationPref: { type: [string, "null"] }
+            clubId: { type: [string, "null"], format: uuid }
+            isOwner: { type: boolean }
+            viewer:
+              type: [object, "null"]
+              description: Signed-in viewers only
+              properties:
+                membership:
+                  type: [object, "null"]
+                  properties:
+                    status: { type: string, enum: [requested, approved, rejected, left] }
+                    role: { type: string, enum: [organizer, member] }
+                canJoin: { type: boolean }
+                denied:
+                  oneOf: [{ $ref: "#/components/schemas/JoinDenied" }, { type: "null" }]
+
+    Me:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        role:
+          {
+            type: string,
+            enum: [traveler, agency_member],
+            description: Admin rights are never granted over the API,
+          }
+        phoneVerified: { type: boolean }
+        telegramLinked: { type: boolean }
+        profile:
+          type: [object, "null"]
+          properties:
+            displayName: { type: string }
+            birthDate: { type: string, format: date }
+            gender: { type: [string, "null"], enum: [female, male, other, null] }
+            showGender: { type: boolean }
+            city: { type: [string, "null"] }
+            country: { type: [string, "null"] }
+            languages: { type: array, items: { type: string } }
+            bio: { type: [string, "null"] }
+            hasAvatar: { type: boolean }
+            styles: { type: array, items: { type: string } }
+            interests: { type: array, items: { type: string } }
+            groupPref: { type: string, enum: [mixed, women_only] }
+            dreamDestinations: { type: array, items: { type: string } }
+            budgetBand: { type: [string, "null"], enum: [lt300, 300_600, 600_1000, any, null] }
+            verification:
+              type: object
+              properties:
+                telegram: { type: boolean }
+                id: { type: boolean }
+
+    Destination:
+      type: object
+      properties:
+        country: { type: string }
+        visa:
+          type: [object, "null"]
+          description: For an Uzbek passport
+          properties:
+            status: { type: string, enum: [visa_free, evisa, visa_required] }
+            maxStayDays: { type: [integer, "null"] }
+            visaName: { type: [string, "null"] }
+            documents: { type: array, items: { type: string } }
+            notes: { type: [string, "null"] }
+            checkedAt: { type: string, format: date }
+            sourceUrl: { type: [string, "null"] }
+            isSample: { type: boolean }
+        prices:
+          type: array
+          items:
+            type: object
+            properties:
+              roomType: { type: string, enum: [quad, double, single] }
+              days: { type: integer }
+              p25: { type: integer, description: USD minor units per person }
+              median: { type: integer }
+              p75: { type: integer }
+              sampleSize: { type: integer, description: 0 = editor estimate }
+              items:
+                type: array
+                items: { type: object, properties: { key: { type: string }, amount: { type: integer } } }
+              isSample: { type: boolean }
+        trips:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/TripCard" },
+            description: First 20 forming groups,
+          }
+        people: { type: integer, description: People already in those groups }

@@ -1,7 +1,7 @@
 # Sayohatdosh — brendbuk v1.0
 
 > 16-dekabr 2026. Manba: mahsulot UI Kit "Clay" (`docs/design-system.md`), marketing strategiya (`docs/marketing/01-strategiya.md`), ovoz qoidalari (`docs/design-handoff/product-decisions.md` §1).
-> Logo hali qonuniy himoyalanmagan: tovar belgisi va domen tekshiruvi ochiq savol.
+> Logo: **S-yoʻl**, ega tomonidan 16.12.2026 da tasdiqlangan. Tovar belgisi va domen tekshiruvi hali ochiq.
 
 ## 1. Brend platformasi
 
@@ -59,9 +59,9 @@ Imlo: reklama va grafikada `oʻ`, `gʻ` (U+02BB) va tutuq `ʼ` (U+02BC). Ilova m
 
 ## 3. Logo
 
-Uchta yoʻnalish koʻrildi (`concepts/`):
+Uchta yoʻnalish koʻrildi, **A · S-yoʻl tasdiqlandi** (16.12.2026). B va C arxivda (`concepts/`), ishlatilmaydi:
 
-- **A · S-yoʻl (tanlovim)** — S harfi yoʻl shaklida, uchlarida ikki nuqta: ikki sayohatchi bir yoʻlda. Nomning bosh harfi, yoʻl va "dosh" (hamroh) bitta belgida. 16 px gacha oʻqiladi.
+- **A · S-yoʻl (tasdiqlangan)** — S harfi yoʻl shaklida, uchlarida ikki nuqta: ikki sayohatchi bir yoʻlda. Nomning bosh harfi, yoʻl va "dosh" (hamroh) bitta belgida. 16 px gacha oʻqiladi.
 - **B · Juft pin** — ikki xarita belgisi. Tushunarli, lekin xarita va yetkazib berish ilovalarida koʻp uchraydi.
 - **C · Birga ↗** — ilovadagi sariq strelka. Mahsulot bilan bogʻlangan, lekin harf yoki nom bilan aloqasi yoʻq.
 
@@ -174,7 +174,7 @@ Hikoya har doim bir xil: **avval siz (birinchi nuqta) → yoʻl chiziladi → sa
 | Fayl (`motion/`)                      | Format                      | Qayerda                                                           |
 | ------------------------------------- | --------------------------- | ----------------------------------------------------------------- |
 | reveal-A-s-yol(.mp4/.gif), -blue      | 1080×1080, 3 s              | Reels, prezentatsiya, sayt                                        |
-| reveal-B-juft-pin, reveal-C-birga     | 1080×1080                   | faqat tanlov uchun                                                |
+| reveal-B-juft-pin, reveal-C-birga     | 1080×1080                   | arxiv, ishlatilmaydi                                              |
 | reels-intro-alpha.mov (+ preview.mp4) | 1080×1920, ProRes 4444 alfa | Reels boshi: koʻk panel yuqoriga ketib videoni ochadi             |
 | reels-outro.mp4                       | 1080×1920, 2,6 s            | Reels oxiri (yakuniy karta)                                       |
 | story-sticker-alpha.mov / .webm       | 1080×1920 alfa              | Stories va video ustiga shior stikeri                             |
@@ -193,6 +193,6 @@ Lottie kerak boʻlsa (mobil ilova), shu harakatlar After Effects'da qayta yigʻi
 
 ## 13. Ochiq savollar
 
-1. Logo yoʻnalishini tasdiqlash (A tavsiya) — animatsiyalarini koʻrib tanlang.
+1. Logo, ikonka va yuklanish animatsiyasini saytga qoʻshish (PR #33) — egasi roziligi bilan.
 2. Tovar belgisi (Intellektual mulk agentligi) va `sayohatdosh.uz`, `@sayohatdosh` bandligini tekshirish — pullik qadamlar sizning roziligingiz bilan.
 3. Kontent konveyerining muqova skriptini shu qoidalarga moslash (hozirgi muqova soya va boshqa sariq rangdan foydalanadi).

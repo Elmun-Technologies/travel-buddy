@@ -178,4 +178,4 @@
 | 2026-12-16 | Bir odamga bir jarayonda 6 tagacha jonli oqim (SSE); yaqinlar havolasi safar tugagach 7 kunda yopiladi; a'zo faqat o'z to'lovini yozadi (tashkilotchi — har kimnikini) | Resurs va maxfiylik |
 | 2026-12-16 | Moslik eski ochiq safarlarni ham ko'radi, agar so'nggi soatda shu davlatga yangi "sherik izlayapman" yoki profil paydo bo'lsa | Yangi foydalanuvchi o'tgan haftadagi safar haqida ham eshitadi |
 | 2026-12-16 | Brend: O'zbekiston uchun "Sayohatdosh" (APP_NAME standart qiymati) | Ega qarori |
-| 2026-12-16 | Brend identika v1.0: "S-yo'l" logo, ranglar va shriftlar Clay UI Kit bilan bir xil (#0A5CFF, #F3EE1C, Inter Tight + Inter); deka uchun avvalgi #1F5BFF/#EEFF1F/Onest bekor | Mahsulot va marketing bitta tizimda; logo egasi tasdig'ini kutmoqda |
+| 2026-12-16 | Brend identika v1.0: "S-yo'l" logo, ranglar va shriftlar Clay UI Kit bilan bir xil (#0A5CFF, #F3EE1C, Inter Tight + Inter); deka uchun avvalgi #1F5BFF/#EEFF1F/Onest bekor | Mahsulot va marketing bitta tizimda; ega 16.12 da S-yo'l logosini tasdiqladi (B va C arxiv) |

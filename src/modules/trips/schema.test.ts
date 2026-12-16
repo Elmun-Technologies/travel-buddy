@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { profileSchema } from "../profiles/schema";
-import { tripSchema } from "./schema";
+import { decodeFeedCursor, encodeFeedCursor, tripSchema } from "./schema";
 import { todayISO } from "@/lib/catalog";
 
 const plusDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -59,5 +59,23 @@ describe("profileSchema 18+", () => {
 
   it("requires at least one language", () => {
     expect(profileSchema.safeParse({ ...base, birthDate: yearsAgo(25), languages: [] }).success).toBe(false);
+  });
+});
+
+describe("feed cursor", () => {
+  const c = { s: "2027-03-01", c: "2026-12-16T09:41:15.123456Z", i: "7f1c2a3e-1b2c-4d5e-8f90-1234567890ab" };
+
+  it("round-trips and stays URL-safe", () => {
+    const raw = encodeFeedCursor(c);
+    expect(raw).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(decodeFeedCursor(raw)).toEqual(c);
+  });
+
+  it("rejects anything tampered with instead of guessing", () => {
+    const enc = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
+    expect(decodeFeedCursor("not base64!")).toBeNull();
+    expect(decodeFeedCursor(enc({ ...c, c: "2026-12-16T09:41:15Z" }))).toBeNull(); // millisecond/second precision
+    expect(decodeFeedCursor(enc({ ...c, i: "1; drop table trips" }))).toBeNull();
+    expect(decodeFeedCursor("x".repeat(300))).toBeNull();
   });
 });

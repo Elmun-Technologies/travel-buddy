@@ -10,7 +10,7 @@ import { getDisplayNames, getJoinProfile } from "@/modules/profiles/service";
 import { getReliability, recordNoShow } from "@/modules/reliability/service";
 import { lockTripForJoin, setTripStatus } from "@/modules/trips/service";
 import { getUserState } from "@/modules/users/service";
-import { type JoinDenied, joinDenied } from "./rules";
+import { type JoinDenied, joinDenied, type JoinTrip } from "./rules";
 
 export async function addOrganizer(tx: DbOrTx, tripId: string, userId: string) {
   await tx.insert(tripMembers).values({ tripId, userId, role: "organizer", status: "approved" });
@@ -58,6 +58,38 @@ export async function getMyMembership(userId: string, tripId: string) {
     .from(tripMembers)
     .where(and(eq(tripMembers.tripId, tripId), eq(tripMembers.userId, userId)));
   return m ?? null;
+}
+
+export type JoinState = {
+  membership: { status: string; role: string } | null;
+  /** Why "Men ham boraman" would be refused right now; null = the request would go through. */
+  denied: JoinDenied | "profile_required" | "agency_trip" | null;
+};
+
+/**
+ * What the viewer may do on a trip they can see (getTripView): the same checks as requestJoin,
+ * read-only, so the page and the app explain a refusal before the person taps.
+ */
+export async function getJoinState(
+  userId: string,
+  trip: JoinTrip & { id: string; kind: string },
+): Promise<JoinState> {
+  const [profile, membership, state, blocked] = await Promise.all([
+    getJoinProfile(userId),
+    getMyMembership(userId, trip.id),
+    getUserState(getDb(), userId),
+    trip.ownerUserId ? isBlockedBetween(userId, trip.ownerUserId) : false,
+  ]);
+  if (!profile) return { membership, denied: "profile_required" };
+  if (trip.kind === "agency") return { membership, denied: "agency_trip" };
+  const denied = joinDenied(trip, {
+    id: userId,
+    ...profile,
+    phoneVerified: !!state?.phoneVerified,
+    memberStatus: membership?.status ?? null,
+    blocked,
+  });
+  return { membership, denied };
 }
 
 export type JoinResult =

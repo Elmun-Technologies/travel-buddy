@@ -16,6 +16,7 @@ Migratsiyalar faqat jadval/ustun **qo'shadi** yoki bog'lanish qoidasini o'zgarti
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `0002` onboarding_drafts           | `DROP TABLE onboarding_drafts;`                                                                                                                                                  |
 | `0013` account_erasure_and_retries | yangi ustunlar zararsiz — qoldiring. FK qoidalarini qaytarish shart emas (eski qoida o'chirishni to'sib qo'yardi). `DROP INDEX reviews_once;` faqat sharhlar bilan muammo bo'lsa |
+| `0016` api_tokens                  | Avval mobil token kodini qaytaring, keyin: `DELETE FROM sessions WHERE kind = 'api'; ALTER TABLE sessions DROP COLUMN client, DROP COLUMN kind; DROP TYPE session_kind;`         |
 
 Boshqa migratsiyalar uchun avval `docs/decisions.md`ga qarang; shubha bo'lsa — baza nusxasidan tiklash.
 

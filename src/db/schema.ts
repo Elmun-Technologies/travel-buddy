@@ -48,6 +48,8 @@ export const leadStatus = pgEnum("lead_status", ["new", "accepted", "rejected", 
 export const bookingStatus = pgEnum("booking_status", ["pending", "confirmed", "cancelled"]);
 export const conversationKind = pgEnum("conversation_kind", ["direct", "trip_group", "lead"]);
 export const reportTarget = pgEnum("report_target", ["user", "trip", "message", "agency"]);
+// "web": the httpOnly cookie (site + Mini App). "api": a bearer token for the native app (/api/v1).
+export const sessionKind = pgEnum("session_kind", ["web", "api"]);
 export const reportStatus = pgEnum("report_status", ["open", "resolved", "dismissed"]);
 
 // ---------- users & auth ----------
@@ -101,6 +103,10 @@ export const sessions = pgTable(
     expiresAt: ts("expires_at").notNull(),
     userAgent: text("user_agent"),
     ip: text("ip"),
+    // A cookie token is never accepted as a bearer token and the other way round.
+    kind: sessionKind("kind").notNull().default("web"),
+    // Bearer tokens only: which app asked for it ("ios", "android"...), shown when listing devices later.
+    client: text("client"),
   },
   (t) => [index("sessions_user").on(t.userId)],
 );

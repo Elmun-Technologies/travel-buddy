@@ -61,6 +61,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     .where(
       and(
         eq(sessions.tokenHash, hash(token)),
+        eq(sessions.kind, "web"), // a mobile bearer token pasted into a cookie is not a web session
         gt(sessions.expiresAt, new Date()),
         eq(users.status, "active"),
         isNull(users.deletedAt),
@@ -86,7 +87,10 @@ async function adminStillValid(userId: string, sessionCreatedAt: Date) {
     .select({ id: authAccounts.providerUserId })
     .from(authAccounts)
     .where(and(eq(authAccounts.userId, userId), eq(authAccounts.provider, "telegram")));
-  const list = (process.env.ADMIN_TELEGRAM_IDS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const list = (process.env.ADMIN_TELEGRAM_IDS ?? "")
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean);
   return !!tg && list.includes(tg.id);
 }
 

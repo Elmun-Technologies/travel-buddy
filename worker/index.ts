@@ -11,6 +11,7 @@ import { runReliability } from "./reliability";
 import { eraseDeletedAccounts } from "@/modules/account/service";
 import { purgeStale } from "@/modules/housekeeping/service";
 import { SEED_ENVS, seedSamples } from "./seed";
+import { idStorageWarning } from "@/lib/storage-config";
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
@@ -21,6 +22,10 @@ if (!["development", "staging", "production", "test"].includes(process.env.APP_E
 // Errors only; no DSN → off. Uncaught errors are reported by the SDK's default handlers.
 if (process.env.SENTRY_DSN)
   Sentry.init({ dsn: process.env.SENTRY_DSN, environment: process.env.APP_ENV, tracesSampleRate: 0 });
+
+// The worker deletes ID files after 30 days: it needs the same ID_S3_* settings as web.
+const idWarning = idStorageWarning(process.env);
+if (idWarning) console.warn(`\n${"!".repeat(80)}\n${idWarning}\n${"!".repeat(80)}\n`);
 
 const boss = new PgBoss({ connectionString: url, max: 3 });
 boss.on("error", (e) => {

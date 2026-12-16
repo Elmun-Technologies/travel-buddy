@@ -45,6 +45,7 @@ async function EditOffer({ params }: PageProps<"/[locale]/agency/offers/[id]">) 
         refundPolicy: offer.refundPolicy ?? "",
         description: trip.description ?? "",
         travelStyles: trip.travelStyles,
+        umrah: trip.isUmrah,
       }}
     />
   );

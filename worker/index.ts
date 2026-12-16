@@ -10,6 +10,7 @@ import { runMatching } from "@/modules/matching/jobs";
 import { runReliability } from "./reliability";
 import { eraseDeletedAccounts } from "@/modules/account/service";
 import { purgeStale } from "@/modules/housekeeping/service";
+import { enforceUmrahLicences } from "@/modules/agencies/licence";
 import { SEED_ENVS, seedSamples } from "./seed";
 import { idStorageWarning } from "@/lib/storage-config";
 
@@ -79,6 +80,10 @@ async function housekeeping() {
   if (Date.now() - lastReliability > 3_600_000) {
     lastReliability = Date.now();
     await runReliability(getDb()); // ticket deadlines, "N/N safarga bordi"
+    // umrah licences: reminder 14 days ahead; expired → umrah tours hidden, agency told
+    const lic = await enforceUmrahLicences(getDb());
+    if (lic.expired || lic.hidden)
+      console.log(`umrah licences: ${lic.expired} expired, ${lic.hidden} tours hidden`);
     if (process.env.CREATOR_ENABLED === "1") await queueCreatorInvites(getDb()); // 1M Safar, day 2
   }
   if (Date.now() - lastMatching > 900_000) {

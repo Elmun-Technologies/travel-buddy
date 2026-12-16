@@ -26,6 +26,7 @@ import { getPrices, getVisaRule } from "@/modules/destinations/service";
 import { getMyMembership, listMembers } from "@/modules/groups/service";
 import { getJoinProfile, getPublicProfile } from "@/modules/profiles/service";
 import { getOffer, bumpViews, myLeadFor } from "@/modules/agencies/service";
+import { UmrahLicenceBadge } from "@/components/umrah-badge";
 import { LeadForm } from "@/components/trips/lead-form";
 import { Candidates } from "@/components/trips/candidates";
 import { getDb } from "@/lib/db";
@@ -384,6 +385,7 @@ async function AgencyTour({ trip, user }: { trip: Trip; user: SessionUser | null
             </>
           )}
         </span>
+        {row.isUmrah && row.umrahLicence && <UmrahLicenceBadge licence={row.umrahLicence} />}
       </Panel>
       {(offer.includes.length > 0 || offer.excludes.length > 0) && (
         <Panel className="grid gap-4 sm:grid-cols-2">

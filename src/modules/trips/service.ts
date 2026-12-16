@@ -18,6 +18,7 @@ import {
 } from "drizzle-orm";
 import { travelIntents, trips } from "@/db/schema";
 import { todayISO } from "@/lib/catalog";
+import { looksLikeUmrah } from "@/lib/umrah";
 import { type DbOrTx, getDb } from "@/lib/db";
 import { createTripConversation } from "@/modules/chat/service";
 import { seatsTaken } from "@/modules/agencies/service";
@@ -78,13 +79,18 @@ async function withCounts<T extends { id: string; ownerUserId: string | null; ki
 
 export type CreateTripResult =
   | { ok: true; id: string; code: string }
-  | { ok: false; error: "phone_required" | "profile_required" | "women_only_creator" };
+  | {
+      ok: false;
+      error: "phone_required" | "profile_required" | "women_only_creator" | "umrah_agency_only";
+    };
 
 export async function createTrip(
   userId: string,
   input: TripInput,
   clubId?: string,
 ): Promise<CreateTripResult> {
+  // Umrah/hajj: by law only licensed agencies organise them — the traveler is pointed to their tours.
+  if (looksLikeUmrah(input)) return { ok: false, error: "umrah_agency_only" };
   const db = getDb();
   const [state, profile] = await Promise.all([getUserState(db, userId), getJoinProfile(userId)]);
   if (!profile) return { ok: false, error: "profile_required" };
@@ -222,7 +228,8 @@ export type UpdateTripResult =
         | "size_below_members"
         | "women_only_locked"
         | "women_only_unlock"
-        | "women_only_creator";
+        | "women_only_creator"
+        | "umrah_agency_only";
     };
 
 /**
@@ -240,6 +247,8 @@ export async function updateTrip(
     const [t] = await tx.select().from(trips).where(eq(trips.id, tripId)).for("update");
     if (!t) return { ok: false, error: "not_found" };
     if (t.ownerUserId !== userId) return { ok: false, error: "forbidden" };
+    if (looksLikeUmrah({ ...t, title: patch.title, description: patch.description }))
+      return { ok: false, error: "umrah_agency_only" };
     if (!["open", "full", "closed"].includes(t.status) || t.startDate <= todayISO())
       return { ok: false, error: "started" };
     const n = await approvedCount(tx, tripId);

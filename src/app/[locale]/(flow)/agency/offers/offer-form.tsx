@@ -23,6 +23,7 @@ export type OfferValues = {
   refundPolicy: string;
   description: string;
   travelStyles: string[];
+  umrah: boolean; // "Umra turi": needs an approved umrah licence
 };
 
 const lines = (s: string) =>
@@ -43,6 +44,7 @@ export function OfferForm({
   today: string;
 }) {
   const t = useTranslations("agency");
+  const tt = useTranslations("trust");
   const ts = useTranslations("styles");
   const router = useRouter();
   const [v, setV] = useState(initial);
@@ -74,6 +76,7 @@ export function OfferForm({
       refundPolicy: v.refundPolicy,
       description: v.description,
       travelStyles: v.travelStyles,
+      umrah: v.umrah,
     };
     const res = await fetch("/api/agency", {
       method: "POST",
@@ -93,7 +96,11 @@ export function OfferForm({
         ? t("errNotVerified")
         : e === "seats_below_booked"
           ? t("errSeats")
-          : t("errGeneric"),
+          : e === "umrah_licence_required"
+            ? tt("umrahLicenceRequired")
+            : e === "umrah_country"
+              ? tt("umrahCountry")
+              : t("errGeneric"),
     );
   }
 
@@ -143,6 +150,25 @@ export function OfferForm({
           </select>
         </label>
         {input("destinationCity", t("fCity"))}
+        <label className="flex min-h-11 items-start gap-3 rounded-[18px] bg-background p-3">
+          <input
+            type="checkbox"
+            checked={v.umrah}
+            onChange={(e) =>
+              // umrah tours go to Saudi Arabia
+              setV({
+                ...v,
+                umrah: e.target.checked,
+                destinationCountry: e.target.checked ? "SA" : v.destinationCountry,
+              })
+            }
+            className="mt-1"
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="font-semibold">{tt("umrahTour")}</span>
+            <span className="text-sm text-muted-foreground">{tt("umrahTourHint")}</span>
+          </span>
+        </label>
         <div className="grid grid-cols-2 gap-2">
           {input("startDate", t("fStart"), "date", { min: today })}
           {input("endDate", t("fEnd"), "date", { min: v.startDate || today })}

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { CheckIcon, Chip, clayInput, Display, Panel } from "@/components/clay";
 import { BackAction, MainAction } from "@/components/telegram-actions";
 import { ShareList } from "@/components/trips/share";
+import { UmrahNotice } from "@/components/umrah-notice";
 import { useRouter } from "@/i18n/navigation";
 import { BUDGET_BANDS, type Option, TRAVEL_STYLES } from "@/lib/catalog";
 import { playCountry } from "@/lib/music";
@@ -428,10 +429,14 @@ export function CreateWizard({
             className={cn(clayInput, "min-h-24 rounded-[18px] py-3")}
           />
           <p className="px-1 text-[13px] text-muted-foreground">{t("later")}</p>
-          {error && (
-            <p role="alert" className="rounded-[18px] bg-danger-soft p-4 text-sm text-danger">
-              {error === "network" ? t("network") : te(error)}
-            </p>
+          {error === "umrah_agency_only" ? (
+            <UmrahNotice />
+          ) : (
+            error && (
+              <p role="alert" className="rounded-[18px] bg-danger-soft p-4 text-sm text-danger">
+                {error === "network" ? t("network") : te(error)}
+              </p>
+            )
           )}
           <MainAction label={t("open")} onClick={submit} loading={pending} />
         </>

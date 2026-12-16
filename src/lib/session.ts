@@ -4,7 +4,8 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
-import { authAccounts, sessions, users } from "@/db/schema";
+import { adminMfa, authAccounts, sessions, users } from "@/db/schema";
+import { isAdminState, type MfaState, mfaRequired, mfaState } from "@/modules/admin-mfa/policy";
 import { getDb } from "./db";
 
 const COOKIE = "tb_session";
@@ -17,6 +18,11 @@ export type SessionUser = {
   id: string;
   role: "traveler" | "agency_member" | "admin";
   phoneVerified: boolean;
+  /**
+   * Only for people whose admin rights are otherwise valid: the two-step sign-in state and when this
+   * session started. While it is "enrol" or "verify" the role reads "traveler" (no admin access).
+   */
+  adminMfa?: { state: MfaState; sessionAt: Date };
 };
 
 export async function createSession(userId: string, meta: { ip?: string; userAgent?: string } = {}) {
@@ -55,6 +61,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
       role: users.role,
       phoneVerified: users.phoneVerified,
       sessionCreatedAt: sessions.createdAt,
+      mfaVerifiedAt: sessions.mfaVerifiedAt,
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
@@ -67,10 +74,33 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
       ),
     );
   if (!row) return null;
-  const { sessionCreatedAt, ...user } = row;
-  if (user.role === "admin" && !(await adminStillValid(user.id, sessionCreatedAt))) user.role = "traveler";
-  return user;
+  const { sessionCreatedAt, mfaVerifiedAt, ...user } = row;
+  if (user.role !== "admin") return user;
+  if (!(await adminStillValid(user.id, sessionCreatedAt))) return { ...user, role: "traveler" };
+  // Two-step sign-in (TOTP): see src/modules/admin-mfa/policy.ts.
+  const [mfa] = await getDb()
+    .select({ enrolledAt: adminMfa.enrolledAt })
+    .from(adminMfa)
+    .where(eq(adminMfa.userId, user.id));
+  const state = mfaState({ required: mfaRequired(), enrolled: !!mfa?.enrolledAt, verified: !!mfaVerifiedAt });
+  return {
+    ...user,
+    role: isAdminState(state) ? "admin" : "traveler",
+    adminMfa: { state, sessionAt: sessionCreatedAt },
+  };
 });
+
+/** This session passed the authenticator check (admin two-step sign-in). */
+export async function markSessionMfaVerified() {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) return false;
+  const r = await getDb()
+    .update(sessions)
+    .set({ mfaVerifiedAt: new Date() })
+    .where(eq(sessions.tokenHash, hash(token)))
+    .returning({ id: sessions.id });
+  return r.length > 0;
+}
 
 const ADMIN_SESSION_HOURS = 12;
 
@@ -86,7 +116,10 @@ async function adminStillValid(userId: string, sessionCreatedAt: Date) {
     .select({ id: authAccounts.providerUserId })
     .from(authAccounts)
     .where(and(eq(authAccounts.userId, userId), eq(authAccounts.provider, "telegram")));
-  const list = (process.env.ADMIN_TELEGRAM_IDS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const list = (process.env.ADMIN_TELEGRAM_IDS ?? "")
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean);
   return !!tg && list.includes(tg.id);
 }
 

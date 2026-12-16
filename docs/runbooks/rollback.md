@@ -16,6 +16,7 @@ Migratsiyalar faqat jadval/ustun **qo'shadi** yoki bog'lanish qoidasini o'zgarti
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `0002` onboarding_drafts           | `DROP TABLE onboarding_drafts;`                                                                                                                                                  |
 | `0013` account_erasure_and_retries | yangi ustunlar zararsiz — qoldiring. FK qoidalarini qaytarish shart emas (eski qoida o'chirishni to'sib qo'yardi). `DROP INDEX reviews_once;` faqat sharhlar bilan muammo bo'lsa |
+| `0016` trust_compliance | Faqat qo'shadi; eski kod yangi ustunlarni e'tiborsiz qoldiradi — kodni qaytarish kifoya. To'liq qaytarish (umra litsenziyalari va 2FA ma'lumotlari yo'qoladi): avval `update trips set status = 'open' where hidden_by_licence_at is not null;` so'ng `DROP TABLE admin_mfa; DROP TABLE agency_licences; ALTER TABLE sessions DROP COLUMN mfa_verified_at; ALTER TABLE trips DROP COLUMN is_umrah, DROP COLUMN hidden_by_licence_at;` va `delete from drizzle.__drizzle_migrations where created_at = (select max(created_at) from drizzle.__drizzle_migrations);` |
 
 Boshqa migratsiyalar uchun avval `docs/decisions.md`ga qarang; shubha bo'lsa — baza nusxasidan tiklash.
 

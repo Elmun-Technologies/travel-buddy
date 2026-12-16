@@ -1,13 +1,13 @@
 import { authedForm, json, pictureFrom } from "@/lib/api";
 import { DOCUMENT, ImageError, processImage } from "@/lib/images";
 import { rateLimit } from "@/lib/rate-limit";
-import { deleteFile, newKey, putFile, storageEnabled } from "@/lib/storage";
+import { deleteFile, idStorageEnabled, newKey, putFile } from "@/lib/storage";
 import { submitId } from "@/modules/verification/service";
 
 // "ID tasdiqlash": a photo of the document and a selfie, checked by a person on our team (no paid service).
 // Files are private (served only to admins) and erased 30 days after the decision.
 export async function POST(req: Request) {
-  if (!storageEnabled()) return json({ error: "uploads_off" }, 503);
+  if (!idStorageEnabled()) return json({ error: "uploads_off" }, 503);
   const r = await authedForm(req, 18 * 1024 * 1024);
   if (!r.ok) return r.res;
   const { user, form } = r.value;

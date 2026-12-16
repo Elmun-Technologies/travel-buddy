@@ -21,6 +21,14 @@ export const adminOp = z.discriminatedUnion("op", [
   z.object({ op: z.literal("club.restore"), id }),
   z.object({ op: z.literal("id.approve"), id }),
   z.object({ op: z.literal("id.reject"), id }),
+  // umrah licence of an agency (Committee on Religious Affairs)
+  z.object({
+    op: z.enum(["licence.approve", "licence.reject", "licence.revoke"]),
+    id,
+    note: opt(z.string().trim().max(300)),
+  }),
+  // another admin lost their authenticator: they set it up again on next sign-in
+  z.object({ op: z.literal("mfa.reset"), id }),
   z.object({
     op: z.literal("visa.save"),
     destination: country,

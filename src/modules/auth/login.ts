@@ -2,10 +2,10 @@ import "server-only";
 import { headers } from "next/headers";
 import type { Locale } from "@/i18n/routing";
 import { clientIp } from "@/lib/api";
-import { rateLimit } from "@/lib/rate-limit";
 import { createSession } from "@/lib/session";
 import { track } from "@/lib/track";
 import { getOwnProfile } from "@/modules/profiles/service";
+import { loginAllowed } from "./limits";
 import { loginWithGoogle, loginWithTelegram } from "./service";
 import type { TelegramUser } from "./telegram";
 
@@ -17,14 +17,6 @@ export async function clientMeta() {
     ip: clientIp(h),
     userAgent: h.get("user-agent") ?? undefined,
   };
-}
-
-/**
- * Login limits: per account (10 per 10 min) and a generous per-IP ceiling. Mobile carriers put many
- * people behind one address (CGNAT), so a tight IP limit would lock real users out during an ad burst.
- */
-async function loginAllowed(ip: string, account: string) {
-  return (await rateLimit(`login:acct:${account}`, 10, 600)) && (await rateLimit(`login:ip:${ip}`, 300, 600));
 }
 
 /** Shared by widget callback and Mini App: rate-limit, upsert user, set cookie, pick next page. */

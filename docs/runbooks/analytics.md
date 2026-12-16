@@ -13,10 +13,10 @@ Brauzerga hech qanday uchinchi tomon skripti qo'yilmaydi. Hodisalarni ilovaning 
 | Hodisa             | Qachon                                              | Xossalar                                           |
 | ------------------ | --------------------------------------------------- | -------------------------------------------------- |
 | `pageview`         | har bir sahifa ochilishi                            | `path`, `referrer`, `utm_*`, `signed_in`           |
-| `bot_start`        | botga `/start src_<nom>`                            | `source`                                           |
-| `signup`           | yangi akkaunt                                       | `locale`, `source` (Mini App `startapp=src_<nom>`) |
+| `bot_start`        | botga `/start src_<kanal>_<nom>`                    | `source`, `source_channel`                         |
+| `signup`           | yangi akkaunt                                       | `locale`, `method`, `source`, `source_channel`     |
 | `phone_verified`   | telefon botda tasdiqlandi                           |                                                    |
-| `profile_saved`    | profil saqlandi                                     |                                                    |
+| `profile_saved`    | profil saqlandi                                     | `first` (birinchi marta = profil to'ldi), `source`, `source_channel` |
 | `trip_created`     | safar ochildi                                       | `country`, `size`, `women_only`                    |
 | `trip_edited`      | safar tahrirlandi                                   |                                                    |
 | `join_requested`   | "Men ham boraman"                                   |                                                    |
@@ -30,7 +30,9 @@ KPI "Successful Travel Connections": PostHog → **Funnels**: `signup` → `prof
 
 ## Reklama havolalari (manba aniqlash)
 
-- Mini App'ga to'g'ridan-to'g'ri: `https://t.me/<bot>?startapp=src_instagram` (BotFather'da **Main Mini App** o'rnatilgan bo'lishi kerak).
-- Botga: `https://t.me/<bot>?start=src_instagram` → `bot_start` hodisasi `source=instagram` bilan.
-- Sayt: `https://<domen>/uz?utm_source=instagram&utm_medium=cpc&utm_campaign=noyabr` → `pageview` xossalarida.
-- `src_` dan keyin faqat kichik lotin harflari, raqamlar va `_` (30 belgigacha).
+Manba kodi: `src_<kanal>_<nom>`. Kanal faqat `ig` (Instagram), `seo` (ochiq sahifalar), `web` (ilova ichidagi tugmalar), `tg` (Telegram guruh/kanal), `ref` (odamlar ulashgan havola). Nom — kichik lotin harflari, raqamlar va `_`, 40 belgigacha. Boshqa ko'rinishdagi kod (masalan eski `src_instagram`) hisobga olinmaydi.
+
+- Mini App'ga to'g'ridan-to'g'ri: `https://t.me/<bot>?startapp=src_ig_0208a` (BotFather'da **Main Mini App** o'rnatilgan bo'lishi kerak).
+- Botga: `https://t.me/<bot>?start=src_ig_0208a` → `bot_start`; bot tugmalari kodni ilovaga olib o'tadi.
+- Sayt: `https://<domen>/uz?src=src_ig_bio` → 30 kunlik birinchi tegish cookie'si (`tb_src`); boshqa saytdan ochiq sahifaga kelgan odam `src_seo_<sahifa>` oladi. `utm_*` ham avvalgidek `pageview` xossalarida.
+- Birinchi manba ro'yxatdan o'tishda akkauntga bir marta yoziladi (`users.first_source`). Admin → **Manbalar**: 7/30 kunda ro'yxatdan o'tish va profil to'ldirish manba bo'yicha.

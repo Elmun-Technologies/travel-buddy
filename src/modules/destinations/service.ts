@@ -41,6 +41,16 @@ export async function listVisaAgencies(country: string) {
     .orderBy(desc(sql`coalesce(${visaAgencies.rating}, 0)`));
 }
 
+/** Countries with real price data (sample rows don't count): the price pages worth indexing. */
+export async function listPricedCountries() {
+  const rows = await getDb()
+    .selectDistinct({ c: priceStats.destination })
+    .from(priceStats)
+    .where(eq(priceStats.isSample, false))
+    .orderBy(asc(priceStats.destination));
+  return rows.map((r) => r.c);
+}
+
 export type PriceItem = { key: string; amount: number };
 export type PriceStat = Omit<typeof priceStats.$inferSelect, "items"> & { items: PriceItem[] };
 

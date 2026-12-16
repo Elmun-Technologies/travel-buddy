@@ -1,0 +1,9 @@
+# Renders, voices and licensed stock never go to git (they live in /mnt/project-files/sayohatdosh/content/)
+out/
+specs/*/media/
+specs/*/cards/
+specs/*/stills/
+*.mp4
+*.wav
+*.mp3
+__pycache__/

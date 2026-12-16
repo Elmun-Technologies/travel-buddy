@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowIcon, CheckIcon } from "@/components/clay";
+import { JsonLd } from "@/components/json-ld";
 import { WaitlistForm } from "@/components/landing/waitlist-form";
+import { PublicLinks } from "@/components/public/site-chrome";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { APP_NAME } from "@/lib/config";
+import { organization, webSite } from "@/lib/seo/jsonld";
+import { localeAlternates, siteBase } from "@/lib/seo/metadata";
 import { cn } from "@/lib/utils";
 
 // Landing (docs/design-handoff/design/screens/Main.png). Bento panels, one idea per panel.
@@ -19,17 +23,13 @@ const auto = (min: number) => ({ gridTemplateColumns: `repeat(auto-fit, minmax(m
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
-  return {
-    alternates: {
-      canonical: `/${locale}`,
-      languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}`])),
-    },
-  };
+  return { alternates: localeAlternates(locale, "") };
 }
 
 export default async function Landing() {
   const t = await getTranslations("landing");
   const tl = await getTranslations("legal");
+  const tm = await getTranslations("meta");
   const locale = await getLocale();
   const start = "/api/bot"; // → t.me/<bot> (runtime env)
 
@@ -367,9 +367,9 @@ export default async function Landing() {
             <span className={tag}>{t("agencies.soon")}</span>
             <h2 className="mt-3.5 font-display text-[clamp(28px,3vw,40px)]">{t("agencies.title")}</h2>
           </div>
-          <a href="#final" className={pill}>
+          <Link href="/for-agencies" className={pill}>
             {t("agencies.cta")}
-          </a>
+          </Link>
         </section>
 
         {/* FINAL CTA */}
@@ -384,6 +384,7 @@ export default async function Landing() {
 
         <footer className="flex flex-wrap justify-between gap-3 px-2 py-6 text-sm text-muted-foreground">
           <span>{t("footer.brand", { app: APP_NAME })}</span>
+          <PublicLinks className="flex flex-wrap gap-x-4" />
           <span className="flex flex-wrap gap-x-4">
             {(["terms", "privacy", "safety", "support"] as const).map((k) => (
               <Link
@@ -397,6 +398,17 @@ export default async function Landing() {
           </span>
         </footer>
       </div>
+      <JsonLd
+        data={[
+          organization({ base: siteBase(), name: APP_NAME, description: tm("description") }),
+          webSite({
+            base: siteBase(),
+            name: APP_NAME,
+            description: tm("description"),
+            locales: routing.locales,
+          }),
+        ]}
+      />
     </div>
   );
 }

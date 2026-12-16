@@ -1,0 +1,17 @@
+[
+ {"name":"hook_chat","type":"chat","args":{"title":"Dadam","subtitle":"onlayn edi","messages":[{"side":"out","text":"Dada, Istanbulga borsam maylimi?"},{"side":"in","text":"Qiz bola yolg‘iz qayoqqa?"}]}},
+ {"name":"dug1","type":"chat","args":{"title":"Dugonalar","subtitle":"guruh","messages":[{"side":"out","text":"Bahorda Istanbulga boramizmi?"}]}},
+ {"name":"dug2","type":"chat","args":{"title":"Dugonalar","subtitle":"guruh","messages":[{"side":"out","text":"Bahorda Istanbulga boramizmi?"},{"side":"in","text":"Ishdan ruxsat bermaydi"}]}},
+ {"name":"dug3","type":"chat","args":{"title":"Dugonalar","subtitle":"guruh","messages":[{"side":"out","text":"Bahorda Istanbulga boramizmi?"},{"side":"in","text":"Ishdan ruxsat bermaydi"},{"side":"in","text":"Keyingi yil boramiz"}]}},
+ {"name":"trip","type":"trip","args":{"dest":"Istanbul","sub":"Guruh safari · namuna","chips":[{"text":"Faqat ayollar","tone":"pink"},{"text":"Ochiq","tone":"green"}],"rows":["Telefoni tasdiqlangan qizlar qo‘shiladi"],"photo":"media/istanbul-galata-1200.webp"}},
+ {"name":"t_phone","type":"toast","args":{"text":"Telefon tasdiqlangan","icon":"check"}},
+ {"name":"t_women","type":"toast","args":{"text":"Faqat ayollar guruhi","icon":"check"}},
+ {"name":"badge1","type":"badges","args":{"badges":["Telegram"]}},
+ {"name":"badge2","type":"badges","args":{"badges":["Telegram","Telefon"]}},
+ {"name":"badge3","type":"badges","args":{"badges":["Telegram","Telefon","Hujjat (ixtiyoriy)"]}},
+ {"name":"family","type":"family","args":{}},
+ {"name":"t_link","type":"toast","args":{"text":"Havola yuborildi","icon":"link"}},
+ {"name":"t_ok","type":"toast","args":{"text":"Hammasi joyida","icon":"check"}},
+ {"name":"t_share","type":"toast","args":{"text":"Dadamga yuborish","icon":"link"}},
+ {"name":"end","type":"end","args":{"w":1080,"h":1920,"brand":"Sayohatdosh","line":"Telegram’da Sayohatdosh","handle":"@sayohatdosh_bot","tagline":"Sayohatga yolg‘iz emas.","bg":"media/istanbul-galata-1200.webp"}}
+]

@@ -178,3 +178,10 @@
 | 2026-12-16 | Bir odamga bir jarayonda 6 tagacha jonli oqim (SSE); yaqinlar havolasi safar tugagach 7 kunda yopiladi; a'zo faqat o'z to'lovini yozadi (tashkilotchi — har kimnikini) | Resurs va maxfiylik |
 | 2026-12-16 | Moslik eski ochiq safarlarni ham ko'radi, agar so'nggi soatda shu davlatga yangi "sherik izlayapman" yoki profil paydo bo'lsa | Yangi foydalanuvchi o'tgan haftadagi safar haqida ham eshitadi |
 | 2026-12-16 | Brend: O'zbekiston uchun "Sayohatdosh" (APP_NAME standart qiymati) | Ega qarori |
+| 2026-12-16 | Ochiq sahifalar: `/how-it-works`, `/for-agencies`, `/faq`, `/guides`, `/guides/<slug>` — statik, `(doc)` guruhida, matnlar `messages/pages/<til>.json` ("pages" nomlar fazosi) | Tez, indekslanadigan sahifalar; uzun matnlar asosiy tarjima faylini shishirmasin (legal bilan bir xil usul) |
+| 2026-12-16 | Qo'llanmalar repo ichida tiplangan TS fayllar (`src/content/guides`), CMS yo'q; har fakt yonida manba va sana, faqat `docs/marketing`dagi manbali faktlar | Kod bilan birga tekshiriladi (test: 3 til, bo'sh maydon yo'q, fakt manbalari bir xil); soxta yoki manbasiz da'vo chiqmasin |
+| 2026-12-16 | JSON-LD o'zimizning kichik yordamchimiz bilan (`src/lib/seo/jsonld.ts`), `schema-dts` kabi paket qo'shilmadi; reyting/sharh/son maydonlari umuman yo'q | Yangi bog'liqlik kerak emas; soxta reyting taqiqlangan |
+| 2026-12-16 | `TouristTrip` faqat haqiqiy ochiq safarlarda (namuna, test va yopiq havola safarlarida yo'q); sana faqat aniq bo'lsa; `offers` faqat tasdiqlangan agentlik turida va narx > 0 | Google'ga noto'g'ri sana yoki narx bermaslik |
+| 2026-12-16 | Narx sahifalari sitemap'ga faqat haqiqiy (namuna bo'lmagan) narx ma'lumoti bor davlatlar uchun kiradi | Bo'sh yoki namunaviy sahifani indekslatmaslik |
+| 2026-12-16 | Har ochiq sahifada `hreflang` ga `x-default` (→ uz) qo'shildi; sahifa darajasidagi Open Graph rasmi — litsenziyali guruh surati (`public/og/photos`) | Asosiy til uz; ulashilganda rasm chiqsin |
+| 2026-12-16 | Savol-javobda umra bo'yicha platforma litsenziyani majburiy tekshiradi deb aytilmadi (kodda bunday cheklov yo'q); faqat qonun va "o'zingiz so'rang" | Javoblar kodga mos bo'lishi shart |

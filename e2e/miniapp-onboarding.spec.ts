@@ -179,8 +179,13 @@ test.describe("Mini App onboarding", () => {
     await page.goto("/uz/trips?all=1");
     await expect.poll(async () => (await main()).visible).toBe(false);
 
-    // Sample trip (seed): "Men ham boraman!" is the native button and sends the request.
+    // Sample trip (seed): without a verified phone the trip asks for it first (any group needs one) …
     await page.goto("/uz/trips/00000000-0000-4000-8000-000000000200");
+    await expect.poll(async () => (await main()).text).toBe("Botda tasdiqlayman");
+    // … then "Men ham boraman!" is the native button and sends the request.
+    await sql`update users set phone_verified = true, phone = ${`+99897${String(tgId + 2).slice(-7)}`}
+      where id = (select user_id from auth_accounts where provider='telegram' and provider_user_id=${String(tgId + 2)})`;
+    await page.reload();
     await pressWhen("Men ham boraman!");
     await expect(page.getByText("So'rovingiz yuborildi", { exact: false })).toBeVisible();
     await expect.poll(async () => (await main()).visible).toBe(false);

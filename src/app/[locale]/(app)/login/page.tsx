@@ -6,6 +6,7 @@ import { TelegramLoginButton } from "@/components/auth/telegram-login-button";
 import { PageLoading } from "@/components/page-loading";
 import { buttonVariants } from "@/components/ui/button";
 import { botUsername } from "@/lib/format";
+import { botStartLink } from "@/lib/source";
 import { googleConfigured } from "@/modules/auth/google";
 import { AcceptLine } from "@/components/legal/legal-links";
 import { asLocale } from "@/lib/guard";
@@ -43,7 +44,7 @@ async function Login({ params, searchParams }: PageProps<"/[locale]/login">) {
           <div className="border-t pt-6">
             <p className="mb-3 text-sm text-muted-foreground">{t("orBot")}</p>
             <ExternalLink
-              href={`https://t.me/${bot}`}
+              href={botStartLink(bot, "src_web_login")}
               className={buttonVariants({ variant: "outline", className: "h-11 px-4" })}
             >
               {t("openBot")} @{bot}

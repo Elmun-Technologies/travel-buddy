@@ -44,8 +44,8 @@
 
 ## D. Reklama havolalari
 
-- Mini App: `https://t.me/<bot>?startapp=src_instagram`
-- Bot: `https://t.me/<bot>?start=src_instagram`
-- Sayt: `https://<domen>/uz?utm_source=instagram&utm_medium=cpc&utm_campaign=noyabr`
+- Mini App: `https://t.me/<bot>?startapp=src_ig_<video>`
+- Bot: `https://t.me/<bot>?start=src_ig_<video>`
+- Sayt: `https://<domen>/uz?src=src_ig_bio` (yoki `utm_source=...`)
 
-`src_` dan keyin kichik lotin harflari/raqamlar/`_`. Natijalar PostHog'da (`docs/runbooks/analytics.md`).
+Kod: `src_` + kanal (`ig`, `seo`, `web`, `tg`, `ref`) + `_` + kichik lotin harflari/raqamlar/`_` (40 belgigacha). Natijalar: Admin → Manbalar va PostHog (`docs/runbooks/analytics.md`, `docs/marketing/02-kontent-konveyer.md` §8).

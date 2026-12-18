@@ -2,10 +2,20 @@ import "server-only";
 import { and, eq, gt, inArray, lt, ne } from "drizzle-orm";
 import { sessions, users } from "@/db/schema";
 import { type DbOrTx, getDb } from "@/lib/db";
+import { parseSource } from "@/lib/source";
 
-export async function createUser(tx: DbOrTx, locale: string) {
-  const [u] = await tx.insert(users).values({ locale }).returning({ id: users.id });
+export async function createUser(tx: DbOrTx, locale: string, firstSource: string | null = null) {
+  const [u] = await tx
+    .insert(users)
+    .values({ locale, firstSource: parseSource(firstSource) })
+    .returning({ id: users.id });
   return u.id;
+}
+
+/** First-touch source saved at sign-up (null = direct). */
+export async function getFirstSource(userId: string) {
+  const [u] = await getDb().select({ s: users.firstSource }).from(users).where(eq(users.id, userId));
+  return u?.s ?? null;
 }
 
 export async function getUserState(tx: DbOrTx, userId: string) {

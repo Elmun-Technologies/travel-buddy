@@ -23,7 +23,7 @@ export default function SupportPage(props: PageProps<"/[locale]/support">) {
   );
 }
 
-const BOT_LINK = "/api/bot"; // → t.me/<bot>
+const BOT_LINK = "/api/bot?src=src_seo_support"; // → t.me/<bot>?start=src_seo_support
 const fill = (s: string) => s.replaceAll("{app}", APP_NAME);
 
 async function Support({ params }: PageProps<"/[locale]/support">) {

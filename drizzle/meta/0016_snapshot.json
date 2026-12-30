@@ -1,5 +1,5 @@
 {
-  "id": "117df982-2a9d-4b83-b048-ef270b759e2b",
+  "id": "0c132fa2-4e5a-43bc-955a-ad3211b315cb",
   "prevId": "e01bf191-2669-4a32-8eed-d078cf899443",
   "version": "7",
   "dialect": "postgresql",
@@ -3884,20 +3884,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "kind": {
-          "name": "kind",
-          "type": "session_kind",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'web'"
-        },
-        "client": {
-          "name": "client",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -5657,6 +5643,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "first_source": {
+          "name": "first_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -6065,14 +6057,6 @@
         "trip",
         "message",
         "agency"
-      ]
-    },
-    "public.session_kind": {
-      "name": "session_kind",
-      "schema": "public",
-      "values": [
-        "web",
-        "api"
       ]
     },
     "public.trip_kind": {

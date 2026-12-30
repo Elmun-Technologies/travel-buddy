@@ -69,6 +69,9 @@ export const users = pgTable(
     notifyOff: textArray("notify_off"),
     // Agrees to a text message (SMS) when the bot cannot reach them, for safety and trip messages only.
     smsConsent: boolean("sms_consent").notNull().default(false),
+    // First-touch marketing source at sign-up (src_ig_… / src_seo_… / src_web_… / src_tg_… / src_ref_…),
+    // validated against src/lib/source.ts. Null = direct / unknown. Never changed after sign-up.
+    firstSource: text("first_source"),
   },
   // One verified phone = one account (anti-abuse).
   (t) => [
@@ -107,6 +110,8 @@ export const sessions = pgTable(
     kind: sessionKind("kind").notNull().default("web"),
     // Bearer tokens only: which app asked for it ("ios", "android"...), shown when listing devices later.
     client: text("client"),
+    // Admins: when this session passed the authenticator (TOTP) check. Null = not yet.
+    mfaVerifiedAt: ts("mfa_verified_at"),
   },
   (t) => [index("sessions_user").on(t.userId)],
 );
@@ -201,6 +206,32 @@ export const agencyVerifications = pgTable("agency_verifications", {
   reviewedAt: ts("reviewed_at"),
 });
 
+// Special licences an agency holds. Today only "umrah": Uzbek law lets only agencies with a separate
+// Committee on Religious Affairs licence sell umrah tours. Checked by hand like the agency itself.
+export const agencyLicences = pgTable(
+  "agency_licences",
+  {
+    ...base,
+    agencyId: uuid("agency_id")
+      .notNull()
+      .references(() => agencies.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull().default("umrah"),
+    number: text("number").notNull(),
+    issuer: text("issuer").notNull(),
+    validUntil: date("valid_until").notNull(),
+    // Photo of the licence: private bucket, admins only.
+    documentKey: text("document_key"),
+    status: verificationStatus("status").notNull().default("pending"),
+    note: text("note"),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+    reviewedAt: ts("reviewed_at"),
+    // Worker: "expires in 14 days" sent / expiry handled (tours hidden, agency told).
+    expiryWarnedAt: ts("expiry_warned_at"),
+    expiredAt: ts("expired_at"),
+  },
+  (t) => [index("agency_licences_agency").on(t.agencyId, t.kind, t.status)],
+);
+
 // ---------- trips ----------
 export const trips = pgTable(
   "trips",
@@ -242,6 +273,10 @@ export const trips = pgTable(
     tgChatTitle: text("tg_chat_title"),
     tgLinkCode: text("tg_link_code"),
     tgLinkExpires: ts("tg_link_expires"),
+    // Umrah/hajj tour: only agencies with an approved, unexpired umrah licence may publish one.
+    isUmrah: boolean("is_umrah").notNull().default(false),
+    // Hidden by the worker because the agency's umrah licence ran out; shown again on renewal.
+    hiddenByLicenceAt: ts("hidden_by_licence_at"),
   },
   (t) => [index("trips_dest_start_status").on(t.destinationCountry, t.startDate, t.status)],
 );
@@ -816,6 +851,24 @@ export const auditLogs = pgTable(
   },
   (t) => [index("audit_created").on(t.createdAt)],
 );
+
+// Admin two-step sign-in: the authenticator secret (AES-256-GCM, key from ADMIN_TOTP_KEY) and the
+// hashes of the one-time recovery codes. enrolledAt null = set-up started but not confirmed yet.
+export const adminMfa = pgTable("admin_mfa", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  secretEnc: text("secret_enc").notNull(),
+  enrolledAt: ts("enrolled_at"),
+  // The last 30-second step a code was accepted for: the same code can't be used twice.
+  lastStep: integer("last_step"),
+  recoveryHashes: textArray("recovery_hashes"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at")
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
 
 // Postgres-based rate limiting (no Redis): one row per key+window.
 export const rateLimits = pgTable("rate_limits", {

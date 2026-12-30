@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COUNTRIES, CURRENCIES, TRAVEL_STYLES, todayISO } from "@/lib/catalog";
+import { UMRAH_COUNTRY } from "@/lib/umrah";
 
 const text = (max: number) =>
   z
@@ -56,8 +57,11 @@ export const offerSchema = z
     refundPolicy: text(500),
     description: text(1500),
     travelStyles: z.array(z.enum(TRAVEL_STYLES)).max(6).default([]),
+    umrah: z.boolean().default(false), // "Umra turi": only with an approved umrah licence
   })
   .superRefine((v, ctx) => {
+    if (v.umrah && v.destinationCountry !== UMRAH_COUNTRY)
+      ctx.addIssue({ code: "custom", path: ["destinationCountry"], message: "umrah_country" });
     if (v.startDate < todayISO()) ctx.addIssue({ code: "custom", path: ["startDate"], message: "past" });
     if (v.endDate < v.startDate) ctx.addIssue({ code: "custom", path: ["endDate"], message: "before_start" });
   });
@@ -78,3 +82,10 @@ export const agencyOp = z.discriminatedUnion("op", [
     ]),
   }),
 ]);
+
+/** The umrah licence the agency sends (multipart form fields next to the photo). */
+export const licenceSchema = z.object({
+  number: z.string().trim().min(2).max(40),
+  issuer: z.string().trim().min(3).max(120),
+  validUntil: z.iso.date().refine((v) => v >= todayISO(), "past"),
+});

@@ -6,7 +6,11 @@ import { Link } from "@/i18n/navigation";
 import { formatTripDates } from "@/lib/format";
 import { asLocale, requireProfile } from "@/lib/guard";
 import { storageEnabled } from "@/lib/storage";
+import { UmrahLicenceBadge } from "@/components/umrah-badge";
+import { todayISO } from "@/lib/catalog";
 import { agencyDocCount, agencyOf, agencyStats, listLeads, listOffers } from "@/modules/agencies/service";
+import { myLicences } from "@/modules/agencies/licence";
+import { LicenceForm } from "./licence";
 import { DocUpload, LeadActions, OfferToggle } from "./ui";
 
 export default function AgencyPage(props: PageProps<"/[locale]/agency">) {
@@ -22,7 +26,7 @@ const label = "text-xs font-semibold tracking-[.06em] text-muted-foreground uppe
 async function Agency({ params }: PageProps<"/[locale]/agency">) {
   const locale = asLocale((await params).locale);
   const { user } = await requireProfile(locale);
-  const t = await getTranslations("agency");
+  const [t, tt] = await Promise.all([getTranslations("agency"), getTranslations("trust")]);
   const mine = await agencyOf(user.id);
   if (!mine)
     return (
@@ -39,12 +43,14 @@ async function Agency({ params }: PageProps<"/[locale]/agency">) {
     );
 
   const a = mine.agency;
-  const [stats, offers, leads, docs] = await Promise.all([
+  const [stats, offers, leads, docs, licence] = await Promise.all([
     agencyStats(a.id),
     listOffers(a.id),
     listLeads(a.id),
     agencyDocCount(a.id),
+    myLicences(a.id),
   ]);
+  const latest = licence.latest;
   const verified = a.status === "verified";
   return (
     <div className="flex flex-col gap-2">
@@ -69,6 +75,36 @@ async function Agency({ params }: PageProps<"/[locale]/agency">) {
         )}
         {a.status === "suspended" && <p className="text-sm">{t("suspendedText")}</p>}
       </Panel>
+
+      {a.status !== "suspended" && (
+        <Panel className="flex flex-col gap-2">
+          <span className={label}>{tt("licenceUmrah")}</span>
+          {licence.valid ? (
+            <UmrahLicenceBadge licence={licence.valid} />
+          ) : (
+            <p className="text-sm text-muted-foreground">{tt("licenceWhy")}</p>
+          )}
+          {latest?.status === "pending" && <p className="text-sm">{tt("licencePending")}</p>}
+          {latest?.status === "rejected" && latest.id !== licence.valid?.id && (
+            <p className="text-sm text-danger">
+              {tt("licenceRejected")}
+              {latest.note ? `: ${latest.note}` : ""}
+            </p>
+          )}
+          {mine.role === "owner" &&
+            storageEnabled() &&
+            (licence.valid ? (
+              <details>
+                <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
+                  {tt("licenceRenew")}
+                </summary>
+                <LicenceForm today={todayISO()} />
+              </details>
+            ) : (
+              <LicenceForm today={todayISO()} />
+            ))}
+        </Panel>
+      )}
 
       {verified && (
         <>

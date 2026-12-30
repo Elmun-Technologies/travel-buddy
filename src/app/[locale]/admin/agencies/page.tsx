@@ -1,13 +1,21 @@
 import { getTranslations } from "next-intl/server";
 import { Display, Panel, clayInput } from "@/components/clay";
 import { requireAdmin } from "@/lib/guard";
+import { todayISO } from "@/lib/catalog";
 import { listAgenciesForAdmin } from "@/modules/agencies/service";
+import { listLicencesForAdmin } from "@/modules/agencies/licence";
 import { AdminButton } from "../ui";
 
 export default async function AdminAgencies() {
   await requireAdmin();
-  const [t, rows] = await Promise.all([getTranslations("admin"), listAgenciesForAdmin()]);
+  const [t, tt, rows] = await Promise.all([
+    getTranslations("admin"),
+    getTranslations("trust"),
+    listAgenciesForAdmin(),
+  ]);
+  const licences = await listLicencesForAdmin(rows.map((r) => r.id));
   const today = new Date().toISOString().slice(0, 10);
+  const day = todayISO();
   return (
     <>
       <Display className="text-[36px]">{t("nav_agencies")}</Display>
@@ -79,6 +87,60 @@ export default async function AdminAgencies() {
                 ))}
               </div>
             )}
+            {(licences.get(a.id) ?? []).slice(0, 3).map((l) => {
+              const expired = l.validUntil < day;
+              return (
+                <div
+                  key={l.id}
+                  data-testid="licence-row"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-background px-3 py-2"
+                >
+                  <span className="text-sm">
+                    <span className="font-semibold">{tt("licenceUmrah")}</span> · № {l.number} · {l.issuer} ·{" "}
+                    {tt("licenceUntil", { date: l.validUntil })} ·{" "}
+                    {expired ? tt("licenceExpired") : tt(`licenceStatus_${l.status}`)}
+                    {l.documentKey && (
+                      <>
+                        {" · "}
+                        <a
+                          href={`/api/admin/licence-doc/${l.id}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline"
+                        >
+                          {tt("licencePhoto")}
+                        </a>
+                      </>
+                    )}
+                  </span>
+                  <span className="flex gap-2">
+                    {l.status === "pending" && !expired && (
+                      <AdminButton
+                        op={{ op: "licence.approve", id: l.id }}
+                        label={tt("licenceApprove")}
+                        tone="dark"
+                      />
+                    )}
+                    {l.status === "pending" && (
+                      <AdminButton
+                        op={{ op: "licence.reject", id: l.id }}
+                        label={t("reject")}
+                        tone="danger"
+                        confirm
+                      />
+                    )}
+                    {l.status === "approved" && !expired && (
+                      <AdminButton
+                        op={{ op: "licence.revoke", id: l.id }}
+                        label={tt("licenceRevoke")}
+                        tone="danger"
+                        confirm
+                      />
+                    )}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         ))}
       </Panel>

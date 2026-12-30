@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Film Uzbekistan", robots: { index: f
 
 const card = "rounded-panel bg-card p-6 md:p-8";
 const pill = "press inline-flex min-h-11 items-center rounded-full px-5 text-[15px] font-medium";
-const contact = "/api/bot"; // → t.me/<bot>
+const contact = "/api/bot?src=src_seo_inbound"; // → t.me/<bot>?start=src_seo_inbound
 
 async function Inbound({ params }: PageProps<"/[locale]/inbound">) {
   await connection(); // the flag is a runtime env, not baked at build

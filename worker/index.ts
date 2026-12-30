@@ -10,7 +10,9 @@ import { runMatching } from "@/modules/matching/jobs";
 import { runReliability } from "./reliability";
 import { eraseDeletedAccounts } from "@/modules/account/service";
 import { purgeStale } from "@/modules/housekeeping/service";
+import { enforceUmrahLicences } from "@/modules/agencies/licence";
 import { SEED_ENVS, seedSamples } from "./seed";
+import { idStorageWarning } from "@/lib/storage-config";
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
@@ -21,6 +23,10 @@ if (!["development", "staging", "production", "test"].includes(process.env.APP_E
 // Errors only; no DSN → off. Uncaught errors are reported by the SDK's default handlers.
 if (process.env.SENTRY_DSN)
   Sentry.init({ dsn: process.env.SENTRY_DSN, environment: process.env.APP_ENV, tracesSampleRate: 0 });
+
+// The worker deletes ID files after 30 days: it needs the same ID_S3_* settings as web.
+const idWarning = idStorageWarning(process.env);
+if (idWarning) console.warn(`\n${"!".repeat(80)}\n${idWarning}\n${"!".repeat(80)}\n`);
 
 const boss = new PgBoss({ connectionString: url, max: 3 });
 boss.on("error", (e) => {
@@ -74,6 +80,10 @@ async function housekeeping() {
   if (Date.now() - lastReliability > 3_600_000) {
     lastReliability = Date.now();
     await runReliability(getDb()); // ticket deadlines, "N/N safarga bordi"
+    // umrah licences: reminder 14 days ahead; expired → umrah tours hidden, agency told
+    const lic = await enforceUmrahLicences(getDb());
+    if (lic.expired || lic.hidden)
+      console.log(`umrah licences: ${lic.expired} expired, ${lic.hidden} tours hidden`);
     if (process.env.CREATOR_ENABLED === "1") await queueCreatorInvites(getDb()); // 1M Safar, day 2
   }
   if (Date.now() - lastMatching > 900_000) {

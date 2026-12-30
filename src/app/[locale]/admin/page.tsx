@@ -3,10 +3,14 @@ import { Display, Panel } from "@/components/clay";
 import { Link } from "@/i18n/navigation";
 import { requireAdmin } from "@/lib/guard";
 import { adminCounts } from "@/modules/admin/service";
+import { mfaRequired } from "@/modules/admin-mfa/policy";
+import { recoveryLeft } from "@/modules/admin-mfa/service";
+import { NewRecoveryCodes } from "./mfa";
 
 export default async function AdminHome() {
-  await requireAdmin();
-  const [c, t] = await Promise.all([adminCounts(), getTranslations("admin")]);
+  const me = await requireAdmin();
+  const [c, t, tt] = await Promise.all([adminCounts(), getTranslations("admin"), getTranslations("trust")]);
+  const mfa = me.adminMfa?.state;
   const tiles = [
     { n: c.openReports, label: t("openReports"), href: "/admin/reports", hot: c.openReports > 0 },
     { n: c.newRequests, label: t("newRequests"), href: "/admin/requests", hot: c.newRequests > 0 },
@@ -29,6 +33,22 @@ export default async function AdminHome() {
         ))}
       </div>
       <Panel className="text-[15px] text-muted-foreground">{t("homeNote")}</Panel>
+      {mfa === "off" && (
+        <Panel
+          tone={process.env.APP_ENV === "production" ? "signal" : "light"}
+          className="flex flex-col gap-2"
+        >
+          <span className="font-semibold">{tt("mfaOffTitle")}</span>
+          <span className="text-sm">{mfaRequired() ? null : tt("mfaOffText")}</span>
+          <Link
+            href="/admin-2fa?setup=1"
+            className="press inline-flex min-h-11 items-center self-start rounded-full bg-ink px-5 text-sm font-medium text-white"
+          >
+            {tt("mfaStart")}
+          </Link>
+        </Panel>
+      )}
+      {mfa === "done" && <NewRecoveryCodes left={await recoveryLeft(me.id)} />}
     </>
   );
 }

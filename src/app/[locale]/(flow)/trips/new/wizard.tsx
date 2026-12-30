@@ -6,10 +6,12 @@ import { useTranslations } from "next-intl";
 import { CheckIcon, Chip, clayInput, Display, Panel } from "@/components/clay";
 import { BackAction, MainAction } from "@/components/telegram-actions";
 import { ShareList } from "@/components/trips/share";
+import { UmrahNotice } from "@/components/umrah-notice";
 import { useRouter } from "@/i18n/navigation";
 import { BUDGET_BANDS, type Option, TRAVEL_STYLES } from "@/lib/catalog";
 import { playCountry } from "@/lib/music";
 import { haptic } from "@/lib/telegram-webapp";
+import { miniAppLink } from "@/lib/source";
 import { cn } from "@/lib/utils";
 
 export type Tile = { country: string; city?: string; label: string; photo: string };
@@ -428,10 +430,14 @@ export function CreateWizard({
             className={cn(clayInput, "min-h-24 rounded-[18px] py-3")}
           />
           <p className="px-1 text-[13px] text-muted-foreground">{t("later")}</p>
-          {error && (
-            <p role="alert" className="rounded-[18px] bg-danger-soft p-4 text-sm text-danger">
-              {error === "network" ? t("network") : te(error)}
-            </p>
+          {error === "umrah_agency_only" ? (
+            <UmrahNotice />
+          ) : (
+            error && (
+              <p role="alert" className="rounded-[18px] bg-danger-soft p-4 text-sm text-danger">
+                {error === "network" ? t("network") : te(error)}
+              </p>
+            )
           )}
           <MainAction label={t("open")} onClick={submit} loading={pending} />
         </>
@@ -460,8 +466,8 @@ export function CreateWizard({
           <ShareList
             tripId={created.id}
             title={created.title}
-            tgLink={bot ? `https://t.me/${bot}?startapp=trip_${created.code}` : null}
-            webLink={`${window.location.origin}/${locale}/t/${created.code}`}
+            tgLink={bot ? miniAppLink(bot, { trip: created.code, source: "src_ref_share" }) : null}
+            webLink={`${window.location.origin}/${locale}/t/${created.code}?src=src_ref_share`}
           />
           <Panel tone="soft" className="text-[15px]">
             {t("weHelp", { place: place.label })}

@@ -17,6 +17,7 @@ import { notify } from "@/modules/notifications/service";
 import { getDisplayNames } from "@/modules/profiles/service";
 import { getUserState } from "@/modules/users/service";
 import { newPublicCode } from "@/modules/trips/service";
+import { checkUmrahAllowed, isUmrahTour, validLicence } from "./licence";
 
 // Agencies: registered and verified by hand, they publish tours; travelers leave a request (lead);
 // the agency accepts it, talks to the person in a private chat, and marks the booking.
@@ -143,10 +144,10 @@ export async function decideAgency(
     })
     .where(and(eq(agencyVerifications.agencyId, agencyId), eq(agencyVerifications.status, "pending")));
   if (status === "suspended")
-    // a suspended agency's tours leave the feed at once
+    // a suspended agency's tours leave the feed at once (and a renewed licence must not bring them back)
     await tx
       .update(trips)
-      .set({ status: "hidden" })
+      .set({ status: "hidden", hiddenByLicenceAt: null })
       .where(and(eq(trips.agencyId, agencyId), inArray(trips.status, ["open", "full"])));
   return true;
 }
@@ -168,11 +169,21 @@ export type OfferInput = {
   refundPolicy: string | null;
   description: string | null;
   travelStyles: string[];
+  umrah?: boolean; // "Umra turi": needs an approved umrah licence (see licence.ts)
 };
 
 export type OfferResult =
   | { ok: true; id: string }
-  | { ok: false; error: "not_agency" | "not_verified" | "not_found" | "seats_below_booked" };
+  | {
+      ok: false;
+      error:
+        | "not_agency"
+        | "not_verified"
+        | "not_found"
+        | "seats_below_booked"
+        | "umrah_country"
+        | "umrah_licence_required";
+    };
 
 async function myVerifiedAgency(userId: string) {
   const a = await agencyOf(userId);
@@ -184,6 +195,11 @@ async function myVerifiedAgency(userId: string) {
 export async function createOffer(userId: string, input: OfferInput): Promise<OfferResult> {
   const mine = await myVerifiedAgency(userId);
   if (!mine.agency) return { ok: false, error: mine.error ?? "not_agency" };
+  const umrah = isUmrahTour(input);
+  if (umrah) {
+    const allowed = await checkUmrahAllowed(getDb(), mine.agency.id, input.destinationCountry);
+    if (!allowed.ok) return allowed;
+  }
   return getDb().transaction(async (tx) => {
     const [t] = await tx
       .insert(trips)
@@ -205,6 +221,7 @@ export async function createOffer(userId: string, input: OfferInput): Promise<Of
         status: "open",
         isTest: process.env.APP_ENV !== "production",
         publicCode: newPublicCode(),
+        isUmrah: umrah,
       })
       .returning({ id: trips.id });
     await tx.insert(tourOffers).values({
@@ -226,6 +243,11 @@ export async function createOffer(userId: string, input: OfferInput): Promise<Of
 export async function updateOffer(userId: string, tripId: string, input: OfferInput): Promise<OfferResult> {
   const mine = await myVerifiedAgency(userId);
   if (!mine.agency) return { ok: false, error: mine.error ?? "not_agency" };
+  const umrah = isUmrahTour(input);
+  if (umrah) {
+    const allowed = await checkUmrahAllowed(getDb(), mine.agency.id, input.destinationCountry);
+    if (!allowed.ok) return allowed;
+  }
   return getDb().transaction(async (tx) => {
     const [o] = await tx
       .select()
@@ -262,6 +284,7 @@ export async function updateOffer(userId: string, tripId: string, input: OfferIn
         travelStyles: input.travelStyles,
         groupSizeMax: input.seats,
         description: input.description,
+        isUmrah: umrah,
         status:
           input.seats - booked <= 0
             ? "full"
@@ -275,6 +298,14 @@ export async function updateOffer(userId: string, tripId: string, input: OfferIn
 export async function closeOffer(userId: string, tripId: string, close: boolean) {
   const a = await agencyOf(userId);
   if (!a) return false;
+  if (!close) {
+    // reopening an umrah tour needs a valid licence (the worker hides them when it runs out)
+    const [t] = await getDb()
+      .select({ isUmrah: trips.isUmrah, country: trips.destinationCountry })
+      .from(trips)
+      .where(and(eq(trips.id, tripId), eq(trips.agencyId, a.agency.id)));
+    if (t?.isUmrah && !(await checkUmrahAllowed(getDb(), a.agency.id, t.country)).ok) return false;
+  }
   const r = await getDb()
     .update(trips)
     .set({ status: close ? "closed" : "open" })
@@ -289,7 +320,7 @@ export async function closeOffer(userId: string, tripId: string, close: boolean)
   return r.length > 0;
 }
 
-/** Everything the public tour page shows beyond the common trip fields. */
+/** Everything the public tour page shows beyond the common trip fields (with the umrah licence badge). */
 export async function getOffer(tripId: string) {
   const [row] = await getDb()
     .select({
@@ -298,11 +329,14 @@ export async function getOffer(tripId: string) {
       agencyStatus: agencies.status,
       agencyId: agencies.id,
       website: agencies.website,
+      isUmrah: trips.isUmrah,
     })
     .from(tourOffers)
     .innerJoin(agencies, eq(agencies.id, tourOffers.agencyId))
+    .innerJoin(trips, eq(trips.id, tourOffers.tripId))
     .where(eq(tourOffers.tripId, tripId));
-  return row ?? null;
+  if (!row) return null;
+  return { ...row, umrahLicence: await validLicence(getDb(), row.agencyId) };
 }
 
 export async function bumpViews(tripId: string) {
@@ -374,7 +408,13 @@ export async function submitLead(
   if (!state?.phoneVerified) return { ok: false, error: "phone_required" };
   return getDb().transaction(async (tx) => {
     const [o] = await tx
-      .select({ offer: tourOffers, status: trips.status, title: trips.title, agencyStatus: agencies.status })
+      .select({
+        offer: tourOffers,
+        status: trips.status,
+        title: trips.title,
+        agencyStatus: agencies.status,
+        isUmrah: trips.isUmrah,
+      })
       .from(tourOffers)
       .innerJoin(trips, eq(trips.id, tourOffers.tripId))
       .innerJoin(agencies, eq(agencies.id, tourOffers.agencyId))
@@ -382,6 +422,8 @@ export async function submitLead(
       .for("update", { of: tourOffers });
     if (!o || o.agencyStatus !== "verified") return { ok: false, error: "not_found" };
     if (o.status !== "open" || o.offer.seatsAvailable < 1) return { ok: false, error: "closed" };
+    // umrah: no request reaches an agency whose licence lapsed (even before the worker hides the tour)
+    if (o.isUmrah && !(await validLicence(tx, o.offer.agencyId))) return { ok: false, error: "closed" };
     const [active] = await tx
       .select({ id: leads.id })
       .from(leads)

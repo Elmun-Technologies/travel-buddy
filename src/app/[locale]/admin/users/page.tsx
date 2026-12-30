@@ -6,9 +6,13 @@ import { searchUsers } from "@/modules/admin/service";
 import { AdminButton } from "../ui";
 
 export default async function AdminUsers({ searchParams }: PageProps<"/[locale]/admin/users">) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const q = String((await searchParams).q ?? "");
-  const [rows, t] = await Promise.all([searchUsers(q), getTranslations("admin")]);
+  const [rows, t, tt] = await Promise.all([
+    searchUsers(q),
+    getTranslations("admin"),
+    getTranslations("trust"),
+  ]);
   return (
     <>
       <Display className="text-[36px]">{t("nav_users")}</Display>
@@ -39,6 +43,10 @@ export default async function AdminUsers({ searchParams }: PageProps<"/[locale]/
                 {u.role !== "traveler" && ` · ${u.role}`}
               </span>
             </span>
+            {u.role === "admin" && u.id !== me.id && (
+              // lost phone and recovery codes: they set up the authenticator again on next sign-in
+              <AdminButton op={{ op: "mfa.reset", id: u.id }} label={tt("mfaReset")} confirm />
+            )}
             {u.status === "active" ? (
               u.role !== "admin" && (
                 <AdminButton

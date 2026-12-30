@@ -1,0 +1,398 @@
+{
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "voice": null,
+ "words": null,
+ "highlight": [
+  "yo‘q",
+  "qayoqqa",
+  "Istanbulni",
+  "band",
+  "bitta",
+  "faqat",
+  "qizlar",
+  "tasdiqlagan",
+  "belgilar",
+  "bilasan",
+  "alohida",
+  "kuzatib",
+  "havolani",
+  "joyida",
+  "dadangga"
+ ],
+ "music": {
+  "style": "pad",
+  "bpm": 84,
+  "under_voice_db": 18,
+  "solo_lufs": -16
+ },
+ "caption_y": 1140,
+ "scenes": [
+  {
+   "start": 0.0,
+   "end": 2.6,
+   "media": "media/stock_362395800.jpg",
+   "fit": "cover",
+   "motion": "push_in",
+   "focus": [
+    0.57,
+    0.72
+   ],
+   "darken": 0.5,
+   "headline": {
+    "text": "DADANG “YO‘Q” DEYAPTIMI?",
+    "highlight": [
+     "“YO‘Q”"
+    ],
+    "y": 320,
+    "delay": -0.26
+   },
+   "caption": "Dadang “qiz bola yolg‘iz qayoqqa” deyaptimi?",
+   "overlays": [
+    {
+     "image": "cards/hook_chat.png",
+     "start": -0.25,
+     "y": 770,
+     "scale": 0.92,
+     "scale_to": 0.97,
+     "anim": "pop",
+     "sfx": null
+    }
+   ],
+   "zoom": [
+    1.5,
+    1.6
+   ]
+  },
+  {
+   "start": 2.6,
+   "end": 5.0,
+   "media": "media/istanbul-galata-1200.webp",
+   "fit": "card",
+   "motion": "pan_right",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "card_y": 700,
+   "caption": "Sen Istanbulni ko‘rmoqchisan."
+  },
+  {
+   "start": 5.0,
+   "end": 7.4,
+   "media": "media/tbilisi-city-1200.webp",
+   "fit": "blur",
+   "darken": 0.45,
+   "headline": {
+    "text": "DUGONALAR — BAND",
+    "highlight": [
+     "BAND"
+    ],
+    "y": 300
+   },
+   "caption": "Dugonalaring esa doim band.",
+   "overlays": [
+    {
+     "image": "cards/dug1.png",
+     "start": 0.1,
+     "end": 0.75,
+     "y": 440,
+     "anchor": "top",
+     "scale": 0.95,
+     "anim": "pop",
+     "sfx": "pop",
+     "fade_out": false
+    },
+    {
+     "image": "cards/dug2.png",
+     "start": 0.75,
+     "end": 1.4,
+     "y": 440,
+     "anchor": "top",
+     "scale": 0.95,
+     "anim": "none",
+     "sfx": "pop",
+     "fade_out": false
+    },
+    {
+     "image": "cards/dug3.png",
+     "start": 1.4,
+     "y": 440,
+     "anchor": "top",
+     "scale": 0.95,
+     "anim": "none",
+     "sfx": "pop"
+    }
+   ]
+  },
+  {
+   "start": 7.4,
+   "end": 10.2,
+   "media": "media/tbilisi-city-1200.webp",
+   "fit": "cover",
+   "motion": "push_in",
+   "focus": [
+    0.5,
+    0.55
+   ],
+   "darken": 0.3,
+   "headline": {
+    "text": "OXIRIDA — ASOSIYSI",
+    "highlight": [
+     "ASOSIYSI"
+    ],
+    "y": 330
+   },
+   "caption": "Dadangni ko‘ndiradigan bitta narsa bor... oxirida ko‘rsataman."
+  },
+  {
+   "start": 10.2,
+   "end": 13.2,
+   "media": "media/istanbul-galata-1200.webp",
+   "fit": "blur",
+   "darken": 0.4,
+   "headline": {
+    "text": "FAQAT QIZLAR GURUHI",
+    "highlight": [
+     "QIZLAR"
+    ],
+    "y": 300
+   },
+   "caption": "Sayohatdoshda faqat qizlar guruhiga",
+   "overlays": [
+    {
+     "image": "cards/trip.png",
+     "start": 0.15,
+     "y": 450,
+     "scale": 0.76,
+     "scale_to": 0.8,
+     "anim": "slide_up",
+     "sfx": "pop",
+     "anchor": "top"
+    }
+   ]
+  },
+  {
+   "start": 13.2,
+   "end": 16.2,
+   "media": "media/stock_362395800.jpg",
+   "fit": "cover",
+   "motion": "push_in",
+   "focus": [
+    0.58,
+    0.46
+   ],
+   "darken": 0.38,
+   "caption": "faqat telefonini tasdiqlagan qizlar qo‘shiladi.",
+   "overlays": [
+    {
+     "image": "cards/t_women.png",
+     "start": 0.15,
+     "y": 600,
+     "scale": 1.0,
+     "anim": "pop",
+     "sfx": "pop"
+    },
+    {
+     "image": "cards/t_phone.png",
+     "start": 0.75,
+     "y": 740,
+     "scale": 1.0,
+     "anim": "pop",
+     "sfx": "pop"
+    }
+   ]
+  },
+  {
+   "start": 16.2,
+   "end": 19.2,
+   "media": "media/summit-group-1200.webp",
+   "fit": "blur",
+   "darken": 0.4,
+   "headline": {
+    "text": "TELEGRAM · TELEFON · ID",
+    "highlight": [],
+    "y": 300
+   },
+   "caption": "Har bir profilda belgilar bor: Telegram, telefon, xohlaganlarda — hujjat.",
+   "overlays": [
+    {
+     "image": "cards/badge1.png",
+     "start": 0.1,
+     "end": 0.8,
+     "y": 440,
+     "anchor": "top",
+     "scale": 0.9,
+     "anim": "pop",
+     "sfx": "pop",
+     "fade_out": false
+    },
+    {
+     "image": "cards/badge2.png",
+     "start": 0.8,
+     "end": 1.5,
+     "y": 440,
+     "anchor": "top",
+     "scale": 0.9,
+     "anim": "none",
+     "sfx": "pop",
+     "fade_out": false
+    },
+    {
+     "image": "cards/badge3.png",
+     "start": 1.5,
+     "y": 440,
+     "anchor": "top",
+     "scale": 0.9,
+     "anim": "none",
+     "sfx": "pop"
+    }
+   ]
+  },
+  {
+   "start": 19.2,
+   "end": 22.2,
+   "media": "media/hike-group-1200.webp",
+   "fit": "card",
+   "motion": "push_in",
+   "focus": [
+    0.62,
+    0.55
+   ],
+   "card_y": 690,
+   "caption": "Kim bilan ketayotganingni bilasan."
+  },
+  {
+   "start": 22.2,
+   "end": 25.2,
+   "media": "media/stock_362395800.jpg",
+   "fit": "blur",
+   "darken": 0.45,
+   "headline": {
+    "text": "DADANG HAM KO‘RADI",
+    "highlight": [
+     "DADANG"
+    ],
+    "y": 300
+   },
+   "caption": "Asosiysi esa... dadang uchun alohida sahifa.",
+   "overlays": [
+    {
+     "image": "cards/family.png",
+     "start": 0.2,
+     "y": 430,
+     "anchor": "top",
+     "scale": 0.53,
+     "anim": "slide_up",
+     "sfx": "whoosh"
+    }
+   ]
+  },
+  {
+   "start": 25.2,
+   "end": 28.2,
+   "media": "media/samarkand-1200.webp",
+   "fit": "blur",
+   "darken": 0.4,
+   "caption": "U safaringizni telefonidan kuzatib turadi.",
+   "overlays": [
+    {
+     "image": "cards/family.png",
+     "start": 0.0,
+     "y": 250,
+     "anchor": "top",
+     "scale": 0.62,
+     "scale_to": 0.7,
+     "anim": "fade",
+     "sfx": null
+    }
+   ]
+  },
+  {
+   "start": 28.2,
+   "end": 30.4,
+   "media": "media/stock_362395800.jpg",
+   "fit": "cover",
+   "motion": "push_in",
+   "focus": [
+    0.52,
+    0.3
+   ],
+   "darken": 0.2,
+   "headline": {
+    "text": "HAVOLANI YUBOR",
+    "highlight": [
+     "HAVOLANI"
+    ],
+    "y": 320
+   },
+   "caption": "Unga havolani yubor —",
+   "overlays": [
+    {
+     "image": "cards/t_link.png",
+     "start": 0.45,
+     "y": 860,
+     "anim": "pop",
+     "sfx": "pop"
+    }
+   ]
+  },
+  {
+   "start": 30.4,
+   "end": 32.4,
+   "media": "media/samarkand-1200.webp",
+   "fit": "blur",
+   "darken": 0.35,
+   "caption": "u “hammasi joyida” belgisini ko‘radi.",
+   "overlays": [
+    {
+     "image": "cards/t_ok.png",
+     "start": 0.1,
+     "y": 720,
+     "scale": 1.3,
+     "scale_to": 1.36,
+     "anim": "pop",
+     "sfx": "pop"
+    }
+   ]
+  },
+  {
+   "start": 32.4,
+   "end": 34.2,
+   "media": "media/istanbul-galata-1200.webp",
+   "fit": "card",
+   "motion": "push_out",
+   "focus": [
+    0.45,
+    0.5
+   ],
+   "card_y": 760,
+   "headline": {
+    "text": "DADANGGA YUBOR",
+    "highlight": [
+     "DADANGGA"
+    ],
+    "y": 300
+   },
+   "caption": "Bu videoni dadangga yubor."
+  },
+  {
+   "start": 34.2,
+   "end": 36.4,
+   "media": "cards/end.png",
+   "fit": "cover",
+   "motion": "end",
+   "darken": 0,
+   "gradient": false,
+   "captions": false,
+   "caption": "Qolganini Telegramdagi Sayohatdosh botida boshla.",
+   "sfx": [
+    {
+     "t": 0.0,
+     "type": "hit"
+    }
+   ]
+  }
+ ]
+}

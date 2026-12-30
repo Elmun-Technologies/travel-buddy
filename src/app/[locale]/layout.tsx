@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Inter_Tight } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -12,6 +12,8 @@ import { AnalyticsBeacon } from "@/components/analytics-beacon";
 import { UpdateBanner } from "@/components/update-banner";
 import { TG_SCRIPT } from "@/lib/telegram-webapp";
 import { APP_NAME } from "@/lib/config";
+import { PwaRegister } from "@/components/pwa/register";
+import { PWA_ICONS, PWA_THEME } from "@/lib/pwa";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo/metadata";
 import "../globals.css";
 
@@ -26,6 +28,8 @@ const interTight = Inter_Tight({
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+
+export const viewport: Viewport = { themeColor: PWA_THEME };
 
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
@@ -50,6 +54,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
       description: t("description"),
       images: [DEFAULT_OG_IMAGE.url],
     },
+    // Installable web app (src/app/manifest.ts); iOS reads these instead of the manifest.
+    appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
+    icons: { apple: PWA_ICONS.apple },
   };
 }
 
@@ -72,6 +79,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <UpdateBanner />
           <TelegramInit />
           <SoundRoot />
+          <PwaRegister />
           <Suspense fallback={null}>
             <AnalyticsBeacon />
           </Suspense>

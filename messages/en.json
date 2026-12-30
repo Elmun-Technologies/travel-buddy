@@ -1579,5 +1579,41 @@
     "ctaTitle": "Want to travel like this?",
     "cta": "Find travel buddies",
     "consentNote": "This page is public with the agreement of everyone on the trip."
+  },
+  "pwa": {
+    "offlineTitle": "No internet",
+    "offlineText": "We couldn't open this page. Check your connection and try again — what you entered is saved.",
+    "retry": "Try again",
+    "hintLabel": "Install the app",
+    "hintTitle": "Add the app to your phone",
+    "hintText": "Opens from your home screen in one tap.",
+    "install": "Install",
+    "how": "How?",
+    "dismiss": "Close",
+    "iosTitle": "Add to Home Screen",
+    "iosStep1": "Tap the Share button at the bottom of Safari",
+    "iosStep2": "Choose \"Add to Home Screen\"",
+    "iosStep3": "Tap \"Add\" — the app icon appears on your home screen",
+    "gotIt": "Got it"
+  },
+  "adminSources": {
+    "nav": "Sources",
+    "title": "Where people came from",
+    "window": "Period",
+    "days": "{n} days",
+    "source": "Source code",
+    "channel": "Channel",
+    "signups": "Sign-ups",
+    "profiles": "Completed profile",
+    "rate": "Conversion",
+    "total": "Total",
+    "empty": "No new people in this period.",
+    "note": "The first source is saved once, at sign-up: Instagram (src_ig_…), public pages (src_seo_…), buttons inside the app (src_web_…), Telegram groups (src_tg_…) and shared links (src_ref_…). \"direct\" means no source. Profiles counts people who signed up in the period and finished their profile.",
+    "ch_ig": "Instagram",
+    "ch_seo": "Public page",
+    "ch_web": "App",
+    "ch_tg": "Telegram",
+    "ch_ref": "Shared link",
+    "ch_direct": "Direct"
   }
 }

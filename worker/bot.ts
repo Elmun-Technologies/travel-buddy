@@ -9,6 +9,7 @@ import {
 } from "@/modules/auth/service";
 import { createHash } from "node:crypto";
 import { personId, sendEvent } from "@/lib/analytics";
+import { parseSource, sourceProps } from "@/lib/source";
 import { acceptContact } from "@/modules/safety/service";
 import { completeLink } from "@/modules/telegram-group/service";
 
@@ -133,9 +134,16 @@ export function createBot(token: string, appUrl: string, apiRoot?: string) {
   const langOf = async (from?: { id: number; language_code?: string }) =>
     from ? (chosen.get(from.id) ?? asLang((await getTelegramLocale(from.id)) ?? from.language_code)) : "uz";
 
-  const startKeyboard = (l: Lang) => {
+  // Source code a person came to the bot with (t.me/<bot>?start=src_ig_<video>), for people who have
+  // no account yet: the app buttons carry it to /tg as ?src=, and it is saved if they sign up there.
+  const sources = new Map<number, string>();
+  const appLink = (l: Lang, chatId?: number) => {
+    const src = chatId === undefined ? undefined : sources.get(chatId);
+    return `${appUrl}/${l}/tg${src ? `?src=${src}` : ""}`;
+  };
+  const startKeyboard = (l: Lang, chatId?: number) => {
     const kb = new InlineKeyboard();
-    if (https) kb.webApp(T[l].open, `${appUrl}/${l}/tg`).row();
+    if (https) kb.webApp(T[l].open, appLink(l, chatId)).row();
     return kb.text(T[l].how, "how").text(T[l].language, "lang");
   };
   // Menu button of this chat opens the app in the user's language.
@@ -144,7 +152,7 @@ export function createBot(token: string, appUrl: string, apiRoot?: string) {
       ? bot.api
           .setChatMenuButton({
             chat_id: chatId,
-            menu_button: { type: "web_app", text: T[l].menu, web_app: { url: `${appUrl}/${l}/tg` } },
+            menu_button: { type: "web_app", text: T[l].menu, web_app: { url: appLink(l, chatId) } },
           })
           .catch(() => {})
       : Promise.resolve();
@@ -165,20 +173,24 @@ export function createBot(token: string, appUrl: string, apiRoot?: string) {
       });
       return;
     }
-    // Ad campaigns link t.me/<bot>?start=src_<name>: count bot starts per source.
-    const src = /^src_([a-z0-9_]{1,30})$/.exec(ctx.match)?.[1];
-    if (src && ctx.from)
+    // Marketing links t.me/<bot>?start=src_ig_<video> (allow-listed codes only): count bot starts per
+    // source and remember it for the app buttons of this chat. First touch: an earlier code stays.
+    const src = parseSource(ctx.match);
+    if (src && ctx.from) {
       void sendEvent(
         "bot_start",
         `tg_${createHash("sha256").update(String(ctx.from.id)).digest("hex").slice(0, 20)}`,
-        {
-          source: src,
-        },
+        sourceProps(src),
       );
+      if (!sources.has(ctx.chat.id) && !(await userIdByTelegram(ctx.from.id))) {
+        if (sources.size >= 10_000) sources.clear(); // only a hint until they open the app
+        sources.set(ctx.chat.id, src);
+      }
+    }
     await setMenu(ctx.chat.id, l);
     await ctx.reply(T[l].welcome.replaceAll("{app}", APP), {
       parse_mode: "HTML",
-      reply_markup: startKeyboard(l),
+      reply_markup: startKeyboard(l, ctx.chat.id),
     });
   });
 
@@ -187,7 +199,7 @@ export function createBot(token: string, appUrl: string, apiRoot?: string) {
     await ctx.answerCallbackQuery();
     await ctx.reply(T[l].howText, {
       parse_mode: "HTML",
-      reply_markup: https ? new InlineKeyboard().webApp(T[l].open, `${appUrl}/${l}/tg`) : undefined,
+      reply_markup: https ? new InlineKeyboard().webApp(T[l].open, appLink(l, ctx.chat?.id)) : undefined,
     });
   });
 
@@ -209,7 +221,7 @@ export function createBot(token: string, appUrl: string, apiRoot?: string) {
     if (ctx.chat) await setMenu(ctx.chat.id, l);
     await ctx.reply(T[l].welcome.replaceAll("{app}", APP), {
       parse_mode: "HTML",
-      reply_markup: startKeyboard(l),
+      reply_markup: startKeyboard(l, ctx.chat?.id),
     });
   });
 

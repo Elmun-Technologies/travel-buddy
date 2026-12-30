@@ -10,6 +10,7 @@ import { useRouter } from "@/i18n/navigation";
 import { BUDGET_BANDS, type Option, TRAVEL_STYLES } from "@/lib/catalog";
 import { playCountry } from "@/lib/music";
 import { haptic } from "@/lib/telegram-webapp";
+import { miniAppLink } from "@/lib/source";
 import { cn } from "@/lib/utils";
 
 export type Tile = { country: string; city?: string; label: string; photo: string };
@@ -460,8 +461,8 @@ export function CreateWizard({
           <ShareList
             tripId={created.id}
             title={created.title}
-            tgLink={bot ? `https://t.me/${bot}?startapp=trip_${created.code}` : null}
-            webLink={`${window.location.origin}/${locale}/t/${created.code}`}
+            tgLink={bot ? miniAppLink(bot, { trip: created.code, source: "src_ref_share" }) : null}
+            webLink={`${window.location.origin}/${locale}/t/${created.code}?src=src_ref_share`}
           />
           <Panel tone="soft" className="text-[15px]">
             {t("weHelp", { place: place.label })}

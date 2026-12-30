@@ -5,7 +5,9 @@ import { defineConfig, devices } from "@playwright/test";
 const port = Number(process.env.E2E_PORT ?? 3917);
 export default defineConfig({
   testDir: "e2e",
-  use: { baseURL: `http://localhost:${port}` },
+  // Our service worker would sit between page.route() mocks and the network; e2e/pwa.spec.ts checks
+  // the worker script, manifest and offline page directly.
+  use: { baseURL: `http://localhost:${port}`, serviceWorkers: "block" },
   projects: [{ name: "mobile", use: { ...devices["Pixel 7"] } }],
   // Smoke tests run against the production build. Test-only bot token signs fake Telegram logins.
   webServer: {

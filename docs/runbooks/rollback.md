@@ -16,6 +16,7 @@ Migratsiyalar faqat jadval/ustun **qo'shadi** yoki bog'lanish qoidasini o'zgarti
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `0002` onboarding_drafts           | `DROP TABLE onboarding_drafts;`                                                                                                                                                  |
 | `0013` account_erasure_and_retries | yangi ustunlar zararsiz — qoldiring. FK qoidalarini qaytarish shart emas (eski qoida o'chirishni to'sib qo'yardi). `DROP INDEX reviews_once;` faqat sharhlar bilan muammo bo'lsa |
+| `0016` first_touch_source          | `ALTER TABLE users DROP COLUMN first_source;` (faqat manba statistikasi yo'qoladi; eski kod ustunni ishlatmaydi) |
 
 Boshqa migratsiyalar uchun avval `docs/decisions.md`ga qarang; shubha bo'lsa — baza nusxasidan tiklash.
 

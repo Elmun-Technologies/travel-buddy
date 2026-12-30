@@ -30,7 +30,11 @@ export type NotificationType =
   | "lead_accepted"
   | "lead_rejected"
   | "match_trip"
-  | "trip_invite";
+  | "trip_invite"
+  | "licence_approved"
+  | "licence_rejected"
+  | "licence_expiring"
+  | "licence_expired";
 
 /** What the user can turn off in the profile. Everything about them personally is "mine". */
 export const NOTIFY_KINDS = ["pin", "poll", "chat", "mine", "match"] as const;

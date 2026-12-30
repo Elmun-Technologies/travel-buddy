@@ -197,7 +197,7 @@ async function Me({ params, searchParams }: PageProps<"/[locale]/me">) {
           <span className="font-medium">{t("language")}</span>
           <LocaleSwitch />
         </div>
-        {user.role === "admin" && (
+        {(user.role === "admin" || user.adminMfa) && ( // a pending 2FA check opens /admin-2fa
           <div className={row}>
             <Link href="/admin" className="min-h-11 py-3 font-medium text-blue">
               {ta("adminPanel")}

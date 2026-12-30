@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   try {
     for (const f of files) {
       const img = await processImage(Buffer.from(await f.arrayBuffer()), DOCUMENT);
-      const key = newKey("id");
+      const key = newKey("agency"); // business papers: main private bucket, not the ID store
       await putFile(key, img, "image/webp");
       keys.push(key);
     }

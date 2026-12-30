@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Display, Panel } from "@/components/clay";
 import { PageLoading } from "@/components/page-loading";
 import { asLocale, requireProfile } from "@/lib/guard";
-import { storageEnabled } from "@/lib/storage";
+import { idStorageEnabled } from "@/lib/storage";
 import { myIdStatus } from "@/modules/verification/service";
 import { VerifyForm } from "./form";
 
@@ -24,7 +24,7 @@ async function Verify({ params }: PageProps<"/[locale]/profile/verify">) {
       <p className="px-1 text-[15px] text-muted-foreground">{t("lead")}</p>
       {status === "approved" ? (
         <Panel tone="soft">{t("approved")}</Panel>
-      ) : !storageEnabled() ? (
+      ) : !idStorageEnabled() ? (
         <Panel>{t("off")}</Panel>
       ) : (
         <>

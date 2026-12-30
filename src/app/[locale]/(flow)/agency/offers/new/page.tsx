@@ -37,6 +37,7 @@ async function NewOffer({ params }: PageProps<"/[locale]/agency/offers/new">) {
         refundPolicy: "",
         description: "",
         travelStyles: [],
+        umrah: false,
       }}
     />
   );

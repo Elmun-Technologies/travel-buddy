@@ -48,6 +48,8 @@ export const leadStatus = pgEnum("lead_status", ["new", "accepted", "rejected", 
 export const bookingStatus = pgEnum("booking_status", ["pending", "confirmed", "cancelled"]);
 export const conversationKind = pgEnum("conversation_kind", ["direct", "trip_group", "lead"]);
 export const reportTarget = pgEnum("report_target", ["user", "trip", "message", "agency"]);
+// "web": the httpOnly cookie (site + Mini App). "api": a bearer token for the native app (/api/v1).
+export const sessionKind = pgEnum("session_kind", ["web", "api"]);
 export const reportStatus = pgEnum("report_status", ["open", "resolved", "dismissed"]);
 
 // ---------- users & auth ----------
@@ -104,6 +106,12 @@ export const sessions = pgTable(
     expiresAt: ts("expires_at").notNull(),
     userAgent: text("user_agent"),
     ip: text("ip"),
+    // A cookie token is never accepted as a bearer token and the other way round.
+    kind: sessionKind("kind").notNull().default("web"),
+    // Bearer tokens only: which app asked for it ("ios", "android"...), shown when listing devices later.
+    client: text("client"),
+    // Admins: when this session passed the authenticator (TOTP) check. Null = not yet.
+    mfaVerifiedAt: ts("mfa_verified_at"),
   },
   (t) => [index("sessions_user").on(t.userId)],
 );
@@ -198,6 +206,32 @@ export const agencyVerifications = pgTable("agency_verifications", {
   reviewedAt: ts("reviewed_at"),
 });
 
+// Special licences an agency holds. Today only "umrah": Uzbek law lets only agencies with a separate
+// Committee on Religious Affairs licence sell umrah tours. Checked by hand like the agency itself.
+export const agencyLicences = pgTable(
+  "agency_licences",
+  {
+    ...base,
+    agencyId: uuid("agency_id")
+      .notNull()
+      .references(() => agencies.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull().default("umrah"),
+    number: text("number").notNull(),
+    issuer: text("issuer").notNull(),
+    validUntil: date("valid_until").notNull(),
+    // Photo of the licence: private bucket, admins only.
+    documentKey: text("document_key"),
+    status: verificationStatus("status").notNull().default("pending"),
+    note: text("note"),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+    reviewedAt: ts("reviewed_at"),
+    // Worker: "expires in 14 days" sent / expiry handled (tours hidden, agency told).
+    expiryWarnedAt: ts("expiry_warned_at"),
+    expiredAt: ts("expired_at"),
+  },
+  (t) => [index("agency_licences_agency").on(t.agencyId, t.kind, t.status)],
+);
+
 // ---------- trips ----------
 export const trips = pgTable(
   "trips",
@@ -239,6 +273,10 @@ export const trips = pgTable(
     tgChatTitle: text("tg_chat_title"),
     tgLinkCode: text("tg_link_code"),
     tgLinkExpires: ts("tg_link_expires"),
+    // Umrah/hajj tour: only agencies with an approved, unexpired umrah licence may publish one.
+    isUmrah: boolean("is_umrah").notNull().default(false),
+    // Hidden by the worker because the agency's umrah licence ran out; shown again on renewal.
+    hiddenByLicenceAt: ts("hidden_by_licence_at"),
   },
   (t) => [index("trips_dest_start_status").on(t.destinationCountry, t.startDate, t.status)],
 );
@@ -813,6 +851,24 @@ export const auditLogs = pgTable(
   },
   (t) => [index("audit_created").on(t.createdAt)],
 );
+
+// Admin two-step sign-in: the authenticator secret (AES-256-GCM, key from ADMIN_TOTP_KEY) and the
+// hashes of the one-time recovery codes. enrolledAt null = set-up started but not confirmed yet.
+export const adminMfa = pgTable("admin_mfa", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  secretEnc: text("secret_enc").notNull(),
+  enrolledAt: ts("enrolled_at"),
+  // The last 30-second step a code was accepted for: the same code can't be used twice.
+  lastStep: integer("last_step"),
+  recoveryHashes: textArray("recovery_hashes"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at")
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
 
 // Postgres-based rate limiting (no Redis): one row per key+window.
 export const rateLimits = pgTable("rate_limits", {

@@ -25,11 +25,11 @@ import { localeAlternates, siteBase } from "@/lib/seo/metadata";
 import { getSessionUser, type SessionUser } from "@/lib/session";
 import { shareLinks } from "@/lib/trip-share";
 import { cn } from "@/lib/utils";
-import { joinDenied } from "@/modules/groups/rules";
 import { getPrices, getVisaRule } from "@/modules/destinations/service";
-import { getMyMembership, listMembers } from "@/modules/groups/service";
-import { getJoinProfile, getPublicProfile } from "@/modules/profiles/service";
+import { getJoinState, listMembers } from "@/modules/groups/service";
+import { getPublicProfile } from "@/modules/profiles/service";
 import { getOffer, bumpViews, myLeadFor } from "@/modules/agencies/service";
+import { UmrahLicenceBadge } from "@/components/umrah-badge";
 import { LeadForm } from "@/components/trips/lead-form";
 import { Candidates } from "@/components/trips/candidates";
 import { getDb } from "@/lib/db";
@@ -440,6 +440,7 @@ async function AgencyTour({ trip, user }: { trip: Trip; user: SessionUser | null
             </>
           )}
         </span>
+        {row.isUmrah && row.umrahLicence && <UmrahLicenceBadge licence={row.umrahLicence} />}
       </Panel>
       {(offer.includes.length > 0 || offer.excludes.length > 0) && (
         <Panel className="grid gap-4 sm:grid-cols-2">
@@ -541,11 +542,10 @@ async function JoinArea({
   const small = "min-h-11 self-start py-2.5 text-sm text-muted-foreground underline-offset-4 hover:underline";
 
   if (!user) return <MainAction label={t("loginToJoin")} href="/login" />;
-  const [profile, membership] = await Promise.all([
-    getJoinProfile(user.id),
-    getMyMembership(user.id, trip.id),
-  ]);
-  if (!profile) return <MainAction label={t("profileToJoin")} href={`/welcome?next=/trips/${trip.id}`} />;
+  // The same checks as the join request itself (and the app's API), so the explanation matches the refusal.
+  const { membership, denied } = await getJoinState(user.id, trip);
+  if (denied === "profile_required")
+    return <MainAction label={t("profileToJoin")} href={`/welcome?next=/trips/${trip.id}`} />;
 
   if (trip.isOwner && trip.status === "completed")
     return (
@@ -674,18 +674,6 @@ async function JoinArea({
       </Panel>
     );
 
-  // Mirror server rules to explain why joining isn't possible (the API re-checks).
-  const denied = joinDenied(
-    { ...trip, approvedCount: trip.approvedCount },
-    {
-      id: user.id,
-      ...profile,
-      phoneVerified: user.phoneVerified,
-      memberStatus: membership?.status ?? null,
-      blocked: false,
-    },
-    todayISO(),
-  );
   if (denied === "phone_required") return <PhoneGate bot={botUsername()} />;
   if (denied)
     return (

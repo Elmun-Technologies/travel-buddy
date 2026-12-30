@@ -99,6 +99,19 @@ const T = {
     report: (reason: string, kind: string) =>
       `Yangi shikoyat: <b>${reason}</b> (${kind}). Admin panelda ko'rib chiqing.`,
     adminBtn: "Shikoyatlarni ochaman ↗",
+    licOkHead: "UMRA LITSENZIYASI TASDIQLANDI",
+    licOk: (n: string, d: string) =>
+      `№ ${n} litsenziyangiz tekshirildi (amal qiladi: ${d}). Endi umra turlarini joylashingiz mumkin — ularda "litsenziya tasdiqlangan" belgisi chiqadi.`,
+    licNoHead: "UMRA LITSENZIYASI BO'YICHA",
+    licNo: (n: string) =>
+      `№ ${n} litsenziyani tasdiqlay olmadik. Agentlik kabinetida izohni ko'ring va to'g'ri hujjatni qayta yuboring.`,
+    licSoonHead: "LITSENZIYA MUDDATI TUGAYAPTI",
+    licSoon: (n: string, d: string) =>
+      `№ ${n} umra litsenziyangiz ${d} kuni tugaydi. Yangilangan litsenziyani oldindan yuboring — aks holda umra turlaringiz yashiriladi.`,
+    licGoneHead: "UMRA TURLARI YASHIRILDI",
+    licGone: (n: string, d: string) =>
+      `№ ${n} umra litsenziyangiz muddati ${d} kuni tugadi, shuning uchun umra turlaringiz vaqtincha yashirildi. Yangi litsenziya tasdiqlangach, ular yana chiqadi.`,
+    licBtn: "Agentlik kabineti ↗",
   },
   ru: {
     approvedHead: "ВАС ЖДУТ!",
@@ -185,6 +198,19 @@ const T = {
     report: (reason: string, kind: string) =>
       `Новая жалоба: <b>${reason}</b> (${kind}). Проверьте в админ-панели.`,
     adminBtn: "Открыть жалобы ↗",
+    licOkHead: "ЛИЦЕНЗИЯ НА УМРУ ПОДТВЕРЖДЕНА",
+    licOk: (n: string, d: string) =>
+      `Лицензия № ${n} проверена (действует до ${d}). Теперь можно размещать туры умры — на них будет отметка «лицензия подтверждена».`,
+    licNoHead: "ПО ЛИЦЕНЗИИ НА УМРУ",
+    licNo: (n: string) =>
+      `Не удалось подтвердить лицензию № ${n}. Посмотрите комментарий в кабинете агентства и отправьте верный документ.`,
+    licSoonHead: "СРОК ЛИЦЕНЗИИ ЗАКАНЧИВАЕТСЯ",
+    licSoon: (n: string, d: string) =>
+      `Лицензия на умру № ${n} истекает ${d}. Отправьте продлённую лицензию заранее — иначе туры умры будут скрыты.`,
+    licGoneHead: "ТУРЫ УМРЫ СКРЫТЫ",
+    licGone: (n: string, d: string) =>
+      `Срок лицензии на умру № ${n} истёк ${d}, поэтому туры умры временно скрыты. Они вернутся после подтверждения новой лицензии.`,
+    licBtn: "Кабинет агентства ↗",
   },
   en: {
     approvedHead: "THEY'RE WAITING FOR YOU!",
@@ -269,6 +295,19 @@ const T = {
     report: (reason: string, kind: string) =>
       `New report: <b>${reason}</b> (${kind}). Review it in the admin panel.`,
     adminBtn: "Open reports ↗",
+    licOkHead: "UMRAH LICENCE CONFIRMED",
+    licOk: (n: string, d: string) =>
+      `Licence No. ${n} has been checked (valid until ${d}). You can now publish umrah tours — they will show a “licence confirmed” badge.`,
+    licNoHead: "ABOUT YOUR UMRAH LICENCE",
+    licNo: (n: string) =>
+      `We could not confirm licence No. ${n}. See the note in your agency cabinet and send the correct document.`,
+    licSoonHead: "LICENCE EXPIRES SOON",
+    licSoon: (n: string, d: string) =>
+      `Your umrah licence No. ${n} expires on ${d}. Send the renewed licence in advance — otherwise your umrah tours will be hidden.`,
+    licGoneHead: "UMRAH TOURS HIDDEN",
+    licGone: (n: string, d: string) =>
+      `Your umrah licence No. ${n} expired on ${d}, so your umrah tours are hidden for now. They come back once a new licence is confirmed.`,
+    licBtn: "Agency cabinet ↗",
   },
 } as const;
 
@@ -414,6 +453,32 @@ export function render(
       return { head: t.creatorHead, body: t.creator(trip), btn: t.creatorBtn, path: "/creator" };
     case "checkin_contact":
       return { head: t.checkinHead, body: t.checkin(member, trip), btn: null, path: "" };
+    case "licence_approved":
+      return {
+        head: t.licOkHead,
+        body: t.licOk(text, esc(r.n ?? "")),
+        btn: t.licBtn,
+        path: "",
+        to: "/agency",
+      };
+    case "licence_rejected":
+      return { head: t.licNoHead, body: t.licNo(text), btn: t.licBtn, path: "", to: "/agency" };
+    case "licence_expiring":
+      return {
+        head: t.licSoonHead,
+        body: t.licSoon(text, esc(r.n ?? "")),
+        btn: t.licBtn,
+        path: "",
+        to: "/agency",
+      };
+    case "licence_expired":
+      return {
+        head: t.licGoneHead,
+        body: t.licGone(text, esc(r.n ?? "")),
+        btn: t.licBtn,
+        path: "",
+        to: "/agency",
+      };
     case "admin_report":
       return {
         head: t.reportHead,
@@ -463,6 +528,10 @@ const TRIPLESS = new Set([
   "lead_accepted",
   "lead_rejected",
   "admin_report",
+  "licence_approved",
+  "licence_rejected",
+  "licence_expiring",
+  "licence_expired",
 ]);
 
 /** Up to this many tries per message; the wait grows: 1, 2, 4, 8, 16 minutes. */

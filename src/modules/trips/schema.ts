@@ -153,3 +153,23 @@ export function datesFor(b: CreateTripBody, today = todayISO()) {
 }
 
 export const bandToBudget = (band: CreateTripBody["band"]) => BAND[band];
+
+/** Opaque feed cursor for the app (base64url JSON); anything tampered with is rejected, not guessed at. */
+const feedCursorSchema = z.object({
+  s: z.iso.date(),
+  c: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/),
+  i: z.uuid(),
+});
+export type FeedCursorValue = z.output<typeof feedCursorSchema>;
+
+export const encodeFeedCursor = (c: FeedCursorValue) => Buffer.from(JSON.stringify(c)).toString("base64url");
+
+export function decodeFeedCursor(raw: string): FeedCursorValue | null {
+  if (raw.length > 200 || !/^[A-Za-z0-9_-]+$/.test(raw)) return null;
+  try {
+    const parsed = feedCursorSchema.safeParse(JSON.parse(Buffer.from(raw, "base64url").toString("utf8")));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}

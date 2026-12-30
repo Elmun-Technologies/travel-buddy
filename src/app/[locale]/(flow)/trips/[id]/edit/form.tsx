@@ -5,6 +5,7 @@ import { Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Chip, clayInput, Display, Panel } from "@/components/clay";
 import { BackAction, MainAction } from "@/components/telegram-actions";
+import { UmrahNotice } from "@/components/umrah-notice";
 import { useRouter } from "@/i18n/navigation";
 import { BUDGET_BANDS, TRAVEL_STYLES } from "@/lib/catalog";
 import { haptic } from "@/lib/telegram-webapp";
@@ -230,10 +231,14 @@ export function EditTripForm({
         placeholder={t("note")}
         className={cn(clayInput, "min-h-24 rounded-[18px] py-3")}
       />
-      {error && (
-        <p role="alert" className="rounded-[18px] bg-danger-soft p-4 text-sm text-danger">
-          {error === "network" ? t("network") : te(error as "invalid")}
-        </p>
+      {error === "umrah_agency_only" ? (
+        <UmrahNotice />
+      ) : (
+        error && (
+          <p role="alert" className="rounded-[18px] bg-danger-soft p-4 text-sm text-danger">
+            {error === "network" ? t("network") : te(error as "invalid")}
+          </p>
+        )
       )}
       <MainAction label={t("save")} onClick={save} loading={pending} disabled={!okDates} />
     </>

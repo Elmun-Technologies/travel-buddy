@@ -17,7 +17,8 @@ import {
   sql,
 } from "drizzle-orm";
 import { travelIntents, trips } from "@/db/schema";
-import { todayISO } from "@/lib/catalog";
+import { BAND_MAX, COUNTRIES, type Country, todayISO } from "@/lib/catalog";
+import { looksLikeUmrah } from "@/lib/umrah";
 import { type DbOrTx, getDb } from "@/lib/db";
 import { createTripConversation } from "@/modules/chat/service";
 import { seatsTaken } from "@/modules/agencies/service";
@@ -32,7 +33,7 @@ import {
 import { notify } from "@/modules/notifications/service";
 import { queueGroupPost, shareLink } from "@/modules/telegram-group/service";
 import { getBlockedIds } from "@/modules/moderation/service";
-import { getDisplayNames, getJoinProfile } from "@/modules/profiles/service";
+import { getDisplayNames, getJoinProfile, getOwnProfile } from "@/modules/profiles/service";
 import { getUserState } from "@/modules/users/service";
 import type { FeedFilter, IntentInput, TripInput } from "./schema";
 
@@ -78,13 +79,18 @@ async function withCounts<T extends { id: string; ownerUserId: string | null; ki
 
 export type CreateTripResult =
   | { ok: true; id: string; code: string }
-  | { ok: false; error: "phone_required" | "profile_required" | "women_only_creator" };
+  | {
+      ok: false;
+      error: "phone_required" | "profile_required" | "women_only_creator" | "umrah_agency_only";
+    };
 
 export async function createTrip(
   userId: string,
   input: TripInput,
   clubId?: string,
 ): Promise<CreateTripResult> {
+  // Umrah/hajj: by law only licensed agencies organise them — the traveler is pointed to their tours.
+  if (looksLikeUmrah(input)) return { ok: false, error: "umrah_agency_only" };
   const db = getDb();
   const [state, profile] = await Promise.all([getUserState(db, userId), getJoinProfile(userId)]);
   if (!profile) return { ok: false, error: "profile_required" };
@@ -126,7 +132,8 @@ export async function getTripIdByCode(code: string) {
 
 const isTestEnv = () => process.env.APP_ENV !== "production";
 
-export async function listFeed(viewerId: string | null, f: FeedFilter) {
+/** The feed's filters as SQL: public, open/full, not started, not owned by someone the viewer blocked (or was blocked by). */
+async function feedWhere(viewerId: string | null, f: FeedFilter) {
   const blocked = await getBlockedIds(viewerId);
   const conds = [
     inArray(trips.status, ["open", "full"]),
@@ -150,19 +157,94 @@ export async function listFeed(viewerId: string | null, f: FeedFilter) {
   if (f.visa === "free")
     conds.push(inArray(trips.destinationCountry, [...(await visaFreeCountries()), "__none__"]));
   if (blocked.length) conds.push(or(isNull(trips.ownerUserId), notInArray(trips.ownerUserId, blocked))!);
+  return and(...conds);
+}
 
-  const where = and(...conds);
+// Soonest first, newest listing first on the same day; the id makes the order total (stable pages).
+const feedOrder = [asc(trips.startDate), desc(trips.createdAt), asc(trips.id)];
+
+export async function listFeed(viewerId: string | null, f: FeedFilter) {
+  const where = await feedWhere(viewerId, f);
   const [rows, [{ total }]] = await Promise.all([
     getDb()
       .select(cardFields)
       .from(trips)
       .where(where)
-      .orderBy(asc(trips.startDate), desc(trips.createdAt))
+      .orderBy(...feedOrder)
       .limit(PAGE_SIZE + 1)
       .offset((f.page - 1) * PAGE_SIZE),
     getDb().select({ total: count() }).from(trips).where(where),
   ]);
   return { items: await withCounts(rows.slice(0, PAGE_SIZE)), hasMore: rows.length > PAGE_SIZE, total };
+}
+
+/** Position after the last trip of a page: its start date, exact creation time (µs) and id. */
+export type FeedCursor = { s: string; c: string; i: string };
+
+/**
+ * The same feed in keyset pages (the app's endless scroll): rows added or removed between two
+ * calls neither repeat nor go missing the way offset pages do. `f.page` is ignored.
+ */
+export async function listFeedAfter(
+  viewerId: string | null,
+  f: FeedFilter,
+  after: FeedCursor | null,
+  limit = PAGE_SIZE,
+) {
+  const where = await feedWhere(viewerId, f);
+  const key = after
+    ? or(
+        sql`${trips.startDate} > ${after.s}::date`,
+        and(sql`${trips.startDate} = ${after.s}::date`, sql`${trips.createdAt} < ${after.c}::timestamptz`),
+        and(
+          sql`${trips.startDate} = ${after.s}::date`,
+          sql`${trips.createdAt} = ${after.c}::timestamptz`,
+          sql`${trips.id} > ${after.i}::uuid`,
+        ),
+      )
+    : undefined;
+  const rows = await getDb()
+    .select({
+      ...cardFields,
+      // Full microsecond precision: a JS Date would round it and break the "=" step above.
+      createdKey: sql<string>`to_char(${trips.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
+    })
+    .from(trips)
+    .where(key ? and(where, key) : where)
+    .orderBy(...feedOrder)
+    .limit(limit + 1);
+  const page = rows.slice(0, limit);
+  const last = page.at(-1);
+  const nextCursor: FeedCursor | null =
+    rows.length > limit && last ? { s: last.startDate, c: last.createdKey, i: last.id } : null;
+  const items = await withCounts(page.map(({ createdKey, ...card }) => (void createdKey, card)));
+  return { items, nextCursor };
+}
+
+/**
+ * With no filter chosen, a signed-in traveller sees trips that fit their onboarding answers (dream
+ * destinations, budget band). Any explicit filter, or `all`, turns this off. Web feed and app feed alike.
+ */
+export async function personalFeedFilter(viewerId: string | null, filter: FeedFilter) {
+  const explicit = !!(
+    filter.all ||
+    filter.country ||
+    filter.month ||
+    filter.date ||
+    filter.budget ||
+    filter.style ||
+    filter.visa
+  );
+  const profile = viewerId && !explicit ? await getOwnProfile(viewerId) : null;
+  const band = BAND_MAX[profile?.budgetBand ?? ""];
+  if (!profile || !(profile.dreamDestinations.length || band)) return { filter, auto: false };
+  const country = profile.dreamDestinations.filter((c): c is Country =>
+    (COUNTRIES as readonly string[]).includes(c),
+  );
+  return {
+    filter: { ...filter, country: country.length ? country : undefined, budget: band },
+    auto: true,
+  };
 }
 
 /** Open groups closest to being full (home: "Yig'ilayotgan guruhlar"). */
@@ -222,7 +304,8 @@ export type UpdateTripResult =
         | "size_below_members"
         | "women_only_locked"
         | "women_only_unlock"
-        | "women_only_creator";
+        | "women_only_creator"
+        | "umrah_agency_only";
     };
 
 /**
@@ -240,6 +323,8 @@ export async function updateTrip(
     const [t] = await tx.select().from(trips).where(eq(trips.id, tripId)).for("update");
     if (!t) return { ok: false, error: "not_found" };
     if (t.ownerUserId !== userId) return { ok: false, error: "forbidden" };
+    if (looksLikeUmrah({ ...t, title: patch.title, description: patch.description }))
+      return { ok: false, error: "umrah_agency_only" };
     if (!["open", "full", "closed"].includes(t.status) || t.startDate <= todayISO())
       return { ok: false, error: "started" };
     const n = await approvedCount(tx, tripId);

@@ -5,21 +5,13 @@ import { PageLoading } from "@/components/page-loading";
 import { FeedChips, type FeedQuery } from "@/components/trips/feed-chips";
 import { TripCard } from "@/components/trips/trip-card";
 import { Link } from "@/i18n/navigation";
-import {
-  type Country,
-  countryName,
-  POPULAR_DESTINATIONS,
-  todayISO,
-  TRAVEL_STYLES,
-  BAND_MAX,
-} from "@/lib/catalog";
+import { countryName, POPULAR_DESTINATIONS, todayISO, TRAVEL_STYLES } from "@/lib/catalog";
 import { asLocale } from "@/lib/guard";
 import { countryPhoto, FEATURED_COUNTRIES } from "@/lib/photos";
 import { getSessionUser } from "@/lib/session";
-import { getOwnProfile } from "@/modules/profiles/service";
 import { visaFreeCountries } from "@/modules/destinations/service";
 import { feedFilterSchema } from "@/modules/trips/schema";
-import { listFeed } from "@/modules/trips/service";
+import { listFeed, personalFeedFilter } from "@/modules/trips/service";
 
 export default function FeedPage(props: PageProps<"/[locale]/trips">) {
   return (
@@ -44,24 +36,7 @@ async function Feed({ params, searchParams }: PageProps<"/[locale]/trips">) {
   const locale = asLocale((await params).locale);
   const filter = feedFilterSchema.parse(await searchParams);
   const user = await getSessionUser();
-  const explicit = !!(
-    filter.all ||
-    filter.country ||
-    filter.month ||
-    filter.date ||
-    filter.budget ||
-    filter.style ||
-    filter.visa
-  );
-  const profile = user && !explicit ? await getOwnProfile(user.id) : null;
-  const auto = !!profile && !!(profile.dreamDestinations.length || BAND_MAX[profile.budgetBand ?? ""]);
-  const f = auto
-    ? {
-        ...filter,
-        country: profile!.dreamDestinations.length ? (profile!.dreamDestinations as Country[]) : undefined,
-        budget: BAND_MAX[profile!.budgetBand ?? ""],
-      }
-    : filter;
+  const { filter: f, auto } = await personalFeedFilter(user?.id ?? null, filter);
 
   const [{ items, hasMore, total }, t, ts, visaFree, tdest] = await Promise.all([
     listFeed(user?.id ?? null, f),

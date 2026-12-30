@@ -2,7 +2,8 @@
 
 ## Fayllar (rasm) ombori
 
-- Hamma rasm (profil, chat, albom, ID hujjatlari, agentlik hujjatlari) **yopiq** S3 ombor (`tb-files`)da turadi. Hech biri to'g'ridan-to'g'ri havola bilan ochilmaydi: har bir rasm bizning `/api/media/...` manzilimiz orqali, ruxsat tekshirilgandan keyingina beriladi (profil rasmi — faqat kirgan odamlarga va bloklanmaganlarga; chat rasmi — chat a'zolariga; albom — guruhdagilarga; ID va agentlik hujjatlari — faqat adminlarga).
+- **ID hujjati va selfi** alohida, O'zbekistondagi yopiq omborda turadi (biometrik ma'lumot qonuni): `docs/runbooks/id-storage.md`. Sozlanmaguncha production'da ID yuklash o'chiq.
+- Qolgan hamma rasm (profil, chat, albom, agentlik hujjatlari, umra litsenziyasi) **yopiq** S3 ombor (`tb-files`)da turadi. Hech biri to'g'ridan-to'g'ri havola bilan ochilmaydi: har bir rasm bizning `/api/media/...` manzilimiz orqali, ruxsat tekshirilgandan keyingina beriladi (profil rasmi — faqat kirgan odamlarga va bloklanmaganlarga; chat rasmi — chat a'zolariga; albom — guruhdagilarga; ID va agentlik hujjatlari — faqat adminlarga).
 - Yuklanganda rasm serverda **WebP**'ga o'tkaziladi: profil ≤ 1080 px va ≤ 300 KB, boshqalari ≤ 1600 px va ≤ 500 KB, hujjatlar ≤ 2000 px; GPS va kamera ma'lumotlari o'chiriladi. Faqat JPG/PNG/WebP, 8 MB gacha.
 - **Sozlash (web va worker'ga, ikkalasiga ham):** `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_FILES` (standart `tb-files`), `S3_REGION` (standart `us-east-1`). Staging'da bular oldindan qo'yilgan (SeaweedFS). Production'da o'zingizning bucket va kalitlaringiz.
 - Production'da S3 sozlanmagan bo'lsa, rasm yuklash tugmalari yashirinadi (xato bermaydi); ilovaning qolgan qismi ishlayveradi.
@@ -30,6 +31,11 @@ Keyinroq xohlasangiz: MyID yoki boshqa eKYC provayderi alohida adapter sifatida 
 
 - Agentlik Profil → "Agentlik kabineti" orqali ro'yxatdan o'tadi (telefon tasdiqlangan bo'lishi kerak), litsenziya/ro'yxatdan o'tish rasmlarini yuklaydi (6 tagacha).
 - Admin → **Agentliklar**: ma'lumot va hujjatlarni ko'radi → "Tasdiqlash" yoki "To'xtatish" (to'xtatilsa, turlari lentadan yo'qoladi).
+- **Umra litsenziyasi.** Qonunga ko'ra umra turini faqat Din ishlari bo'yicha qo'mita litsenziyasiga ega agentlik sotadi (Spot.uz, 04.11.2026). Agentlik kabinetida litsenziya raqami, kim bergani, amal qilish muddati va rasmini yuboradi → Admin → Agentliklar → litsenziya qatori → "Tasdiqlash" / "Rad etish" (tasdiqlanganini "Bekor qilish" mumkin — umra turlari darhol yashiriladi). Tekshiruvchi: raqam, nom va muddat rasmdagi hujjatga mos; agentlikning yuridik nomi bilan bir xil; shubha bo'lsa qo'mitaning rasmiy reyestridan tekshiring.
+  - Faqat tasdiqlangan va muddati o'tmagan litsenziya bilan umra turi joylanadi. "Umra turi" belgisi qo'yilmasa ham Makka/Madina yoki "umra", "haj" so'zlari bo'lgan Saudiya turi umra hisoblanadi.
+  - Muddat tugashiga 14 kun qolganda agentlikka Telegram eslatma boradi; tugagach umra turlari avtomatik yashiriladi va agentlikka xabar boradi; yangi litsenziya tasdiqlangach turlar qaytadi.
+  - Oddiy sayohatchi "umra guruhi" ocholmaydi — unga litsenziyali agentlik turlari ko'rsatiladi.
+  - Umra turida va agentlik kabinetida "Umra litsenziyasi tasdiqlangan · amal qilish muddati …" belgisi chiqadi.
 - Tasdiqlangan agentlik tur qo'shadi (narx, joylar, nima kiradi, dastur). Tur lentada "agentlik turi" sifatida chiqadi; odam "Ariza qoldirish"ni bosadi.
 - Agentlik arizani qabul qilsa: ariza egasi bilan **shaxsiy chat** ochiladi va faqat shundan keyin telefon raqami agentlikka ko'rinadi. Bron qilingach "Bron qilindi" belgisi summa bilan qo'yiladi — joylar avtomatik kamayadi.
 - **Komissiya hisobi:** Admin → Agentliklar → "Arizalar va bronlar (CSV)": davr tanlab yuklab oling (agentlik, tur, ariza, qabul, bron sanasi, summa). Platforma pul olmaydi; bu faqat hisob-kitob uchun asos.

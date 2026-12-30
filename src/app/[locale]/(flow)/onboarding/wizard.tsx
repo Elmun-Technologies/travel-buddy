@@ -123,6 +123,9 @@ export function OnboardingWizard({
     phoneVerified ? "done" : "idle",
   );
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Each change gets a number; only the reply to the newest one may show "saved". Otherwise a slow
+  // reply to an older save could say "saved" while a newer change is still waiting to be sent.
+  const saveSeq = useRef(0);
 
   // A newer copy on this device (offline save) wins over the server draft.
   useEffect(() => {
@@ -150,6 +153,7 @@ export function OnboardingWizard({
   /** Save now (before switching language: the next page reads the server draft). */
   async function flush() {
     clearTimeout(timer.current);
+    saveSeq.current++;
     const data = { ...v, step };
     writeLocal(draftKey, { data, savedAt: Date.now() });
     await putDraft(data).catch(() => {});
@@ -160,8 +164,10 @@ export function OnboardingWizard({
     writeLocal(draftKey, { data, savedAt: Date.now() });
     setSaved("saving");
     clearTimeout(timer.current);
+    const mine = ++saveSeq.current;
     timer.current = setTimeout(async () => {
       const res = await putDraft(data).catch(() => null);
+      if (mine !== saveSeq.current) return; // a newer change is pending or already being sent
       setSaved(res?.ok ? "saved" : "idle");
     }, 600);
   }

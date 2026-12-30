@@ -1,6 +1,6 @@
 import "server-only";
 import { getReliability } from "@/modules/reliability/service";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { onboardingDrafts, travelerProfiles } from "@/db/schema";
 import { ageOn } from "@/lib/catalog";
 import { getDb } from "@/lib/db";
@@ -15,15 +15,19 @@ export async function getOwnProfile(userId: string) {
   return p ?? null;
 }
 
+/** Create or update the profile. `created` is true the first time (onboarding finished). */
 export async function saveProfile(userId: string, raw: ProfileInput) {
   const input = keepIdentity(raw, await getJoinProfile(userId));
   const telegramVerified = await hasTelegram(userId);
-  await getDb().transaction(async (tx) => {
-    await tx
+  return getDb().transaction(async (tx) => {
+    const [row] = await tx
       .insert(travelerProfiles)
       .values({ userId, ...input, telegramVerified })
-      .onConflictDoUpdate({ target: travelerProfiles.userId, set: { ...input, telegramVerified } });
+      .onConflictDoUpdate({ target: travelerProfiles.userId, set: { ...input, telegramVerified } })
+      // xmax = 0 only for a freshly inserted row (Postgres): tells a new profile from an edit.
+      .returning({ created: sql<boolean>`(xmax = 0)` });
     await tx.delete(onboardingDrafts).where(eq(onboardingDrafts.userId, userId));
+    return { created: !!row?.created };
   });
 }
 

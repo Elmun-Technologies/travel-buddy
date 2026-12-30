@@ -1579,5 +1579,41 @@
     "ctaTitle": "Siz ham shunday safarga chiqmoqchimisiz?",
     "cta": "Sherik topish",
     "consentNote": "Bu sahifa safardagi barcha odamlarning roziligi bilan ochilgan."
+  },
+  "pwa": {
+    "offlineTitle": "Internet yo'q",
+    "offlineText": "Sahifani ochib bo'lmadi. Internetni tekshiring va qayta urinib ko'ring — kiritganlaringiz saqlangan.",
+    "retry": "Qayta urinish",
+    "hintLabel": "Ilovani o'rnatish",
+    "hintTitle": "Ilovani telefoningizga qo'shing",
+    "hintText": "Bosh ekrandan bir bosishda ochiladi.",
+    "install": "O'rnatish",
+    "how": "Qanday?",
+    "dismiss": "Yopish",
+    "iosTitle": "Bosh ekranga qo'shish",
+    "iosStep1": "Safari pastidagi \"Ulashish\" tugmasini bosing",
+    "iosStep2": "\"Bosh ekranga qo'shish\" (Add to Home Screen) ni tanlang",
+    "iosStep3": "\"Qo'shish\" ni bosing — ilova belgisi bosh ekranda paydo bo'ladi",
+    "gotIt": "Tushunarli"
+  },
+  "adminSources": {
+    "nav": "Manbalar",
+    "title": "Qayerdan kelishdi",
+    "window": "Davr",
+    "days": "{n} kun",
+    "source": "Manba kodi",
+    "channel": "Kanal",
+    "signups": "Ro'yxatdan o'tdi",
+    "profiles": "Profil to'ldirdi",
+    "rate": "Konversiya",
+    "total": "Jami",
+    "empty": "Bu davrda yangi foydalanuvchi yo'q.",
+    "note": "Birinchi manba ro'yxatdan o'tishda bir marta yoziladi: Instagram (src_ig_…), ochiq sahifalar (src_seo_…), ilova ichidagi tugmalar (src_web_…), Telegram guruhlari (src_tg_…) va ulashilgan havolalar (src_ref_…). \"direct\" — manbasiz. Profil — o'sha davrda ro'yxatdan o'tganlardan profilni to'ldirganlar.",
+    "ch_ig": "Instagram",
+    "ch_seo": "Ochiq sahifa",
+    "ch_web": "Ilova",
+    "ch_tg": "Telegram",
+    "ch_ref": "Ulashish",
+    "ch_direct": "To'g'ridan-to'g'ri"
   }
 }

@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { trips } from "@/db/schema";
 import { type DbOrTx, getDb } from "@/lib/db";
+import { miniAppLink } from "@/lib/source";
 import { getTelegramId } from "@/modules/auth/service";
 import { approvedMemberIds } from "@/modules/groups/service";
 
@@ -119,7 +120,7 @@ const sqlPost = (tripId: string, kind: string, text: string, link: string | null
 export async function shareLink(tx: DbOrTx, tripId: string) {
   const bot = process.env.TELEGRAM_BOT_USERNAME;
   const [t] = await tx.select({ code: trips.publicCode }).from(trips).where(eq(trips.id, tripId));
-  return bot && t?.code ? `https://t.me/${bot}?startapp=trip_${t.code}` : null;
+  return bot && t?.code ? miniAppLink(bot, { trip: t.code, source: "src_tg_group" }) : null;
 }
 
 /** A personal, single-use invite to the group for an approved member (valid one day). */

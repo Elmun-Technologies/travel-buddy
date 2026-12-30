@@ -100,3 +100,15 @@ QA (joylashdan oldin):
 - Sends per reach ≥ 1% (Instagram yangi akkauntlar uchun asosiy signal deb aytgan).
 - Har video startapp kodi bo‘yicha: Mini App ochilishi va profil.
 - Eng yaxshi 2 videoni pullik tarqatishga beramiz (hamkorlik reklamasi yoki oddiy Reels reklama), yomonlarini qayta yozamiz.
+
+## 8. Caption havolasi va manba kodi
+
+Har video, bio va post havolasida o'z **manba kodi** bo'ladi — shunda Admin → **Manbalar** sahifasida qaysi video ro'yxatdan o'tish va to'ldirilgan profil keltirganini ko'ramiz (PostHog'da ham `source`).
+
+- Kod: `src_ig_<video>` — faqat kichik lotin harflari, raqamlar va `_`, `src_ig_` dan keyin 40 belgigacha. Masalan ssenariy `2027-02-08-dadang-ruxsat` → `src_ig_0208_dadang`.
+- Caption (Mini App'ni darrov ochadi): `https://t.me/<bot>?startapp=src_ig_0208_dadang`
+- Bio yoki story havolasi botga: `https://t.me/<bot>?start=src_ig_bio`
+- Saytga yuborilsa: `https://<domen>/uz?src=src_ig_bio`
+- Ssenariy frontmatter'idagi `cta_code` shu kodning o'zi bo'ladi. Bitta video — bitta kod; kodni keyin o'zgartirmang.
+- Xato kod (bosh harf, chiziqcha `-`, `src_instagram` kabi kanalsiz) jim o'tkazib yuboriladi va "direct" bo'lib qoladi — joylashdan oldin bir marta havolani bosib tekshiring.
+- Birinchi tegish hisoblanadi: Mini App havolasida akkaunt ochilganda kod darrov yoziladi; saytga `?src=` bilan kelgan odam 30 kun ichida o'sha brauzerda ro'yxatdan o'tsa ham manba o'sha kod bo'lib qoladi.

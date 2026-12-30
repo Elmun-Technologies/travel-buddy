@@ -20,6 +20,7 @@ const NAV = [
   "visa",
   "prices",
   "creator",
+  "sources",
   "audit",
 ] as const;
 
@@ -34,7 +35,7 @@ export default function AdminLayout({ children }: LayoutProps<"/[locale]/admin">
 
 async function Shell({ children }: { children: React.ReactNode }) {
   await requireAdmin();
-  const t = await getTranslations("admin");
+  const [t, ts] = await Promise.all([getTranslations("admin"), getTranslations("adminSources")]);
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-3 py-4 md:flex-row md:px-6">
       <nav className="flex gap-1 overflow-x-auto md:w-52 md:flex-none md:flex-col" aria-label={t("nav")}>
@@ -47,7 +48,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
             href={`/admin${k ? `/${k}` : ""}`}
             className="flex min-h-11 flex-none items-center rounded-full px-4 text-[15px] whitespace-nowrap hover:bg-card"
           >
-            {t(`nav_${k || "home"}`)}
+            {k === "sources" ? ts("nav") : t(`nav_${k || "home"}`)}
           </Link>
         ))}
       </nav>

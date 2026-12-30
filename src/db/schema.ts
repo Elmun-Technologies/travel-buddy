@@ -67,6 +67,9 @@ export const users = pgTable(
     notifyOff: textArray("notify_off"),
     // Agrees to a text message (SMS) when the bot cannot reach them, for safety and trip messages only.
     smsConsent: boolean("sms_consent").notNull().default(false),
+    // First-touch marketing source at sign-up (src_ig_… / src_seo_… / src_web_… / src_tg_… / src_ref_…),
+    // validated against src/lib/source.ts. Null = direct / unknown. Never changed after sign-up.
+    firstSource: text("first_source"),
   },
   // One verified phone = one account (anti-abuse).
   (t) => [

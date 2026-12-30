@@ -43,6 +43,8 @@ test.describe("trust", () => {
     expect(secret).toMatch(/^[A-Z2-7]{32}$/);
     await first.getByLabel("6 xonali kod").fill(totp(secret));
     await first.getByRole("button", { name: "Tasdiqlash" }).click();
+    // allInnerTexts() does not wait: wait for the list the confirm step renders, then read it.
+    await expect(first.getByTestId("recovery-codes").locator("li")).toHaveCount(10);
     const codes = (await first.getByTestId("recovery-codes").locator("li").allInnerTexts()).map((c) =>
       c.trim(),
     );

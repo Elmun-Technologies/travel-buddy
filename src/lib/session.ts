@@ -68,6 +68,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     .where(
       and(
         eq(sessions.tokenHash, hash(token)),
+        eq(sessions.kind, "web"), // a mobile bearer token pasted into a cookie is not a web session
         gt(sessions.expiresAt, new Date()),
         eq(users.status, "active"),
         isNull(users.deletedAt),

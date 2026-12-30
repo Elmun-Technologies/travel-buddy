@@ -1,18 +1,40 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Display, Panel } from "@/components/clay";
+import { JsonLd } from "@/components/json-ld";
 import { PageLoading } from "@/components/page-loading";
 import { MainAction, TitleBar } from "@/components/telegram-actions";
 import { Link } from "@/i18n/navigation";
 import { COUNTRIES, countryName } from "@/lib/catalog";
+import { APP_NAME } from "@/lib/config";
 import { asLocale } from "@/lib/guard";
 import { countryPhoto } from "@/lib/photos";
+import { breadcrumbs } from "@/lib/seo/jsonld";
+import { pageMetadata, siteBase } from "@/lib/seo/metadata";
 import { getSessionUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { getPrices } from "@/modules/destinations/service";
 import { listMyTrips } from "@/modules/trips/service";
+
+// ?room= and ?days= are views of one page: canonical is always /<locale>/price/<COUNTRY>.
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/price/[country]">): Promise<Metadata> {
+  const { locale: l, country } = await params;
+  const locale = asLocale(l);
+  if (!(COUNTRIES as readonly string[]).includes(country)) return {};
+  const t = await getTranslations({ locale, namespace: "pages.seo" });
+  const name = countryName(country, locale);
+  return pageMetadata({
+    locale,
+    path: `/price/${country}`,
+    title: t("priceTitle", { country: name, app: APP_NAME }),
+    description: t("priceDescription", { country: name }),
+  });
+}
 
 export default function PricePage(props: PageProps<"/[locale]/price/[country]">) {
   return (
@@ -33,9 +55,10 @@ async function Price({ params, searchParams }: PageProps<"/[locale]/price/[count
   if (!(COUNTRIES as readonly string[]).includes(country)) notFound();
   const sp = await searchParams;
   const days = Number(sp.days) > 0 ? Number(sp.days) : undefined;
-  const [stats, t, user] = await Promise.all([
+  const [stats, t, tn, user] = await Promise.all([
     getPrices(country, days),
     getTranslations("price"),
+    getTranslations("pages.nav"),
     getSessionUser(),
   ]);
   const name = countryName(country, locale);
@@ -59,6 +82,13 @@ async function Price({ params, searchParams }: PageProps<"/[locale]/price/[count
         href={mine ? `/trips/${mine.id}/room` : "/visa"}
         title={t("title")}
         sub={s ? t("sub", { country: name, days: s.days }) : name}
+      />
+      <JsonLd
+        data={breadcrumbs(siteBase(), [
+          { name: tn("home"), path: `/${locale}` },
+          { name, path: `/${locale}/destinations/${country}` },
+          { name: t("title"), path: `/${locale}/price/${country}` },
+        ])}
       />
 
       <section className="relative h-[190px] overflow-hidden rounded-panel">

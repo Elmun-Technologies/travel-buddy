@@ -1,0 +1,203 @@
+{
+  "nav": {
+    "label": "Sayt bo'limlari",
+    "home": "Bosh sahifa",
+    "how": "Qanday ishlaydi",
+    "agencies": "Agentliklar uchun",
+    "faq": "Savol-javob",
+    "guides": "Qo'llanmalar",
+    "safety": "Xavfsizlik",
+    "start": "Telegram'da boshlash",
+    "breadcrumbs": "Siz turgan joy"
+  },
+  "how": {
+    "metaTitle": "Qanday ishlaydi: sayohatga sherik topish 3 qadamda | {app}",
+    "metaDescription": "Sherik toping, guruhga qo'shiling, tasdiqlangan agentlikdan tur so'rang. Telegram, telefon va ID belgilari, faqat ayollar guruhi, yaqinlar sahifasi va SOS.",
+    "kicker": "Qanday ishlaydi",
+    "title": "Sayohatga yolg'iz emas: uch qadam",
+    "lead": "{app} — sayohatga tasdiqlangan sherik yoki guruh topadigan tekin xizmat. Hammasi Telegram ichida ishlaydi, hech narsa o'rnatish shart emas. Bu tanishuv ilovasi emas.",
+    "steps": [
+      {
+        "h": "Odamlarni toping",
+        "p": "Qayerga, qachon va qancha budjet bilan borishni yozing. Yo'nalish, sana, budjet, uslub va yosh bo'yicha mos odamlar va guruhlarni ko'rsatamiz — nega mos ekanini ham yozib beramiz."
+      },
+      {
+        "h": "Guruhga qo'shiling",
+        "p": "Yoqqan safarga «Men ham boraman» deysiz, tashkilotchi so'rovni qabul qiladi yoki rad etadi. Mos safar bo'lmasa, o'zingiz ochasiz. Qabul qilinganlar uchun guruh chati, reja va xarajatlar bitta joyda."
+      },
+      {
+        "h": "Agentlikdan tur so'rang",
+        "p": "Tayyor tur kerak bo'lsa, tasdiqlangan agentlik turiga ariza qoldirasiz. Agentlik o'zi bog'lanadi va bronni tasdiqlaydi. Shartnoma va to'lov siz bilan agentlik o'rtasida bo'ladi — platforma pul ushlamaydi."
+      }
+    ],
+    "badgesTitle": "Kim bilan ketayotganingizni ko'rasiz",
+    "badgesLead": "Profilda tasdiq belgilari ko'rinadi. Har qanday guruhga qo'shilish uchun telefon tasdig'i majburiy.",
+    "badges": [
+      {
+        "h": "Telegram ✓",
+        "p": "Asosiy kirish Telegram orqali: akkaunt haqiqiy Telegram profiliga bog'langan."
+      },
+      {
+        "h": "Telefon ✓",
+        "p": "Raqam botdagi «Raqamni ulashish» tugmasi bilan tasdiqlanadi. Raqamning o'zi hech kimga ko'rinmaydi."
+      },
+      {
+        "h": "ID ✓",
+        "p": "Ixtiyoriy: pasport va selfini odam tekshiradi. Rasmlar yopiq saqlanadi va qaror qilingach 30 kunda o'chiriladi, bazada faqat holat qoladi."
+      }
+    ],
+    "womenTitle": "Faqat ayollar guruhi",
+    "womenText": "Tashkilotchi «Faqat ayollar» belgisini qo'ysa, guruhga faqat profilida ayol deb ko'rsatgan va telefoni tasdiqlangan foydalanuvchilar qo'shila oladi. Bu shart serverda tekshiriladi, ayollar qo'shilgandan keyin uni o'chirib bo'lmaydi.",
+    "familyTitle": "Yaqinlar uchun sahifa",
+    "familyText": "Ota-onangiz yoki ishonchli odamingizga safaringiz havolasini yuborasiz: qayerda va qachon, tashkilotchi kim, guruhda nechta tasdiqlangan odam bor, «Hammasi joyida» belgilari. Boshqa a'zolarning profillari ko'rsatilmaydi. Havola safar tugagach bir haftada yopiladi.",
+    "sosTitle": "SOS va favqulodda raqamlar",
+    "sosText": "Safar paytida SOS tugmasini 3 soniya bosib tursangiz, joylashuvingiz guruhga va ishonchli odamlaringizga darhol boradi. Shu ekranda borgan davlatingizning favqulodda raqamlari ham bor.",
+    "rulesTitle": "Qoidalar",
+    "rules": [
+      "Faqat 18 yoshdan oshganlar: tug'ilgan sana majburiy.",
+      "Tanishuv maqsadida yozish taqiqlangan — bunday shikoyatlar adminlarga darhol yetadi.",
+      "Har bir profil, safar va xabar yonida «Shikoyat qilish» va «Bloklash» bor. Bloklangan odamlar bir-birini hech qayerda ko'rmaydi."
+    ],
+    "ctaTitle": "Birinchi safaringizni boshlang",
+    "ctaText": "Botni oching, profilni to'ldiring va mos guruhlarni ko'ring. Sherik topish va qo'shilish bepul.",
+    "cta": "Telegram'da boshlash",
+    "moreFaq": "Ko'p beriladigan savollar",
+    "moreSafety": "Xavfsizlik qoidalari"
+  },
+  "agencies": {
+    "metaTitle": "Turagentliklar uchun: guruhlarni to'ldiring, tekshirilgan arizalar oling | {app}",
+    "metaDescription": "Tasdiqlangan agentliklar turlarini joylaydi va telefoni tasdiqlangan sayohatchilardan ariza oladi. Kontakt ariza qabul qilingach ochiladi, platforma pul ushlamaydi.",
+    "kicker": "Turagentliklar uchun",
+    "title": "Guruhingizni to'ldirishga yordam beramiz",
+    "lead": "Sayohatchilar bu yerda sherik va guruh qidiradi. Tasdiqlangan agentlik o'z turini joylaydi va tayyor guruhga yoki alohida sayohatchiga taklif sifatida ko'rinadi.",
+    "whyTitle": "Nega shu yerda joylashtirish kerak",
+    "why": [
+      {
+        "h": "Guruhlarni to'ldirish",
+        "p": "Turingiz yo'nalish sahifasida va safarlar lentasida ko'rinadi. Sherik izlayotgan odamlar shu yo'nalish va sanalarga qiziqadi."
+      },
+      {
+        "h": "Arizalar faqat tasdiqlangan odamlardan",
+        "p": "Ariza qoldirish uchun sayohatchining telefoni bot orqali tasdiqlangan va profili to'ldirilgan bo'lishi kerak. Bitta tur uchun bitta odamdan bitta faol ariza."
+      },
+      {
+        "h": "Kontakt qabul qilgandan keyin ochiladi",
+        "p": "Arizani qabul qilsangiz, sayohatchining telefoni va u bilan shaxsiy chat ochiladi. Shuning uchun har bir yetkazilgan ariza aniq hisobda turadi."
+      },
+      {
+        "h": "Pul sizning mijoz bilan o'rtangizda",
+        "p": "Platforma to'lov olmaydi va pul ushlamaydi. Shartnoma, narx va to'lov — agentlik va sayohatchi o'rtasida. Siz faqat bron holatini belgilaysiz."
+      }
+    ],
+    "verifyTitle": "Tekshiruv qanday o'tadi",
+    "verify": [
+      {
+        "h": "Ma'lumotlar",
+        "p": "Agentlik nomi, yuridik nomi, STIR, telefon, sayt va shahar. Ro'yxatdan o'tish uchun sizning telefoningiz ham tasdiqlangan bo'lishi kerak."
+      },
+      {
+        "h": "Hujjatlar",
+        "p": "Litsenziya yoki ro'yxatdan o'tganlik hujjatlari rasmini yuklaysiz (6 tagacha). Hujjatlar yopiq omborda saqlanadi, ularni faqat admin ko'radi."
+      },
+      {
+        "h": "Admin qarori",
+        "p": "Admin hujjatlarni ko'rib chiqib tasdiqlaydi. Shundan keyin tur qo'sha olasiz va turlaringiz hamma uchun «tasdiqlangan agentlik» belgisi bilan ko'rinadi."
+      }
+    ],
+    "panelTitle": "Agentlik kabinetida",
+    "panel": [
+      "Tur yaratish va tahrirlash: yo'nalish, sanalar, dastur, narx, nimalar kiradi va kirmaydi, joylar soni, qaytarish shartlari.",
+      "Arizalar: qabul qilish yoki rad etish, ariza egasi bilan chat.",
+      "Bron holatini belgilash; bekor qilinsa, joy qaytadi.",
+      "Oddiy statistika: ko'rishlar, arizalar, bronlar, to'lish darajasi."
+    ],
+    "freeTitle": "Hozircha bepul",
+    "freeText": "Hozir platforma agentliklardan to'lov olmaydi. Arizalar va bronlar hisobda turadi. Shartlar o'zgarsa, oldindan xabar beramiz.",
+    "cta": "Agentlik sifatida ro'yxatdan o'tish",
+    "ctaNote": "Avval Telegram orqali kirasiz va telefonni tasdiqlaysiz, keyin agentlik ma'lumotlarini to'ldirasiz."
+  },
+  "faq": {
+    "metaTitle": "Savol-javob: xavfsizlik, tekshiruv, faqat ayollar guruhi | {app}",
+    "metaDescription": "Xavfsizmi, bu tanishuv ilovasimi, bepulmi, telefon raqamim kimga ko'rinadi, agentlikka ishonsa bo'ladimi, ota-onam safarimni kuzata oladimi — qisqa va aniq javoblar.",
+    "title": "Ko'p beriladigan savollar",
+    "lead": "Sayohatchilar eng ko'p so'raydigan savollarga qisqa javoblar. Javob topmasangiz, Yordam sahifasidan yozing.",
+    "items": [
+      {
+        "q": "Notanish odamlar bilan sayohat qilish xavfsizmi?",
+        "a": "Hech kim xavfsizlikni to'liq kafolatlay olmaydi, lekin xavfni kamaytiradigan narsalar bor. Har bir profilda Telegram, telefon va ixtiyoriy ID tasdig'i belgilari ko'rinadi; har qanday guruhga qo'shilish uchun telefon tasdig'i majburiy; xizmat faqat 18 yoshdan oshganlar uchun. Har bir profil, safar va xabarni shikoyat qilish yoki bloklash mumkin, safar paytida esa SOS tugmasi va yaqinlar sahifasi bor."
+      },
+      {
+        "q": "Bu tanishuv ilovasimi?",
+        "a": "Yo'q. Bu yerda odamlar safarga sherik va guruh qidiradi. Tanishuv va shaxsiy munosabat maqsadida yozish qoidalarda taqiqlangan. «Tanishuv maqsadida» shikoyati adminlarga darhol yetadi, uch xil odam shikoyat qilgan safar yoki xabar avtomatik yashiriladi."
+      },
+      {
+        "q": "Faqat ayollar guruhiga kim qo'shila oladi?",
+        "a": "Faqat profilida ayol deb ko'rsatgan va telefoni tasdiqlangan foydalanuvchilar. Shart serverda tekshiriladi va so'rov tasdiqlanayotganda yana bir bor tekshiriladi. Tug'ilgan sana va jins birinchi saqlashdan keyin o'zgartirilmaydi, ayollar qo'shilgandan keyin «Faqat ayollar» belgisini o'chirib bo'lmaydi."
+      },
+      {
+        "q": "Xizmat pullikmi?",
+        "a": "Sayohatchilar uchun sherik topish, safar ochish va guruhga qo'shilish bepul. Agentlik turini sotib olsangiz, narxni va to'lovni agentlik bilan o'zingiz kelishasiz."
+      },
+      {
+        "q": "Tekshiruv qanday ishlaydi?",
+        "a": "Kirish Telegram orqali bo'ladi. Telefon raqami botdagi «Raqamni ulashish» tugmasi bilan tasdiqlanadi va raqam sizniki ekani tekshiriladi. ID tasdig'i ixtiyoriy: pasport yoki ID-karta rasmi va hujjat bilan selfi yuborasiz, ularni odam ko'rib chiqadi."
+      },
+      {
+        "q": "Telefon raqamim kimga ko'rinadi?",
+        "a": "Raqamingiz hech qachon ochiq ko'rsatilmaydi — boshqalar faqat «Telefon ✓» belgisini ko'radi. Agentlik turiga ariza qoldirsangiz, agentlik raqamingizni faqat arizani qabul qilgandan keyin ko'radi."
+      },
+      {
+        "q": "ID hujjatlarim qayerda saqlanadi?",
+        "a": "Yopiq omborda. Ularni faqat tekshiruvchi admin ko'radi va qaror qilingach 30 kun ichida o'chiriladi. Bazada faqat «tasdiqlangan» yoki «rad etilgan» holati qoladi."
+      },
+      {
+        "q": "Agentlikka ishonsa bo'ladimi?",
+        "a": "Tur joylashdan oldin agentlik litsenziya yoki ro'yxatdan o'tganlik hujjatlarini yuklaydi, admin ularni ko'rib tasdiqlaydi. Shunga qaramay, pul to'lashdan oldin shartnomani, qaytarish shartlarini va to'lov hujjatini o'zingiz tekshiring — buning uchun alohida qo'llanmamiz bor."
+      },
+      {
+        "q": "Umra safariga qanday firma tanlash kerak?",
+        "a": "Umra 2024-yildan alohida litsenziya bilan tashkil qilinadi (Spot.uz, 04.11.2026). Pul berishdan oldin firmadan litsenziyani so'rang — halol firma uni o'zi ko'rsatadi. Batafsil qadamlar umra qo'llanmasida."
+      },
+      {
+        "q": "Pulni platforma orqali to'laymanmi?",
+        "a": "Yo'q. Platforma to'lov olmaydi va pul ushlab turmaydi. Agentlik turi uchun shartnoma va pul sayohatchi bilan agentlik o'rtasida. Guruh xarajatlarini ilova faqat hisoblab beradi — pul sizda qoladi."
+      },
+      {
+        "q": "Safarda biror narsa bo'lsa nima qilaman?",
+        "a": "Hayotingizga xavf bo'lsa, avval mahalliy favqulodda xizmatga qo'ng'iroq qiling — raqamlar SOS ekranida bor. SOS tugmasini 3 soniya bosib tursangiz, joylashuvingiz guruhga va ishonchli odamlaringizga boradi. Muammo tug'dirgan odamni shikoyat qiling yoki bloklang: shikoyatlar 24 soat ichida ko'rib chiqiladi."
+      },
+      {
+        "q": "Ota-onam safarimni kuzata oladimi?",
+        "a": "Ha, agar o'zingiz xohlasangiz. Safar xonasidan yaqinlar sahifasi havolasini yuborasiz: unda qayerda va qachon, tashkilotchi, guruh hajmi, «Hammasi joyida» belgilari va SOS ko'rinadi; xohlasangiz joylashuvni 1 soat ulashasiz. Boshqa a'zolarning profillari ko'rsatilmaydi, havola safar tugagach bir haftada yopiladi."
+      },
+      {
+        "q": "Akkauntimni qanday o'chiraman?",
+        "a": "Profil sahifasida «Akkauntni o'chirish» tugmasi bor. 30 kun ichida qaytib kirsangiz, hammasi tiklanadi. 30 kundan keyin shaxsiy ma'lumotlaringiz butunlay o'chiriladi."
+      }
+    ],
+    "moreTitle": "Savolingiz qoldimi?",
+    "moreText": "Yordam sahifasidan bizga yozing yoki xavfsizlik qoidalarini o'qing."
+  },
+  "guides": {
+    "metaTitle": "Sayohat qo'llanmalari: tayyorgarlik, turfirma, xavfsizlik | {app}",
+    "metaDescription": "Chet elga birinchi safar, turfirmani pul to'lashdan oldin tekshirish, yolg'iz sayohatda xavfsizlik, umra litsenziyasi va sherik bilan kelishuv bo'yicha amaliy qo'llanmalar.",
+    "title": "Qo'llanmalar",
+    "lead": "Safarga chiqishdan oldin bilish kerak bo'lgan amaliy narsalar. Raqam va faktlar yonida manba va sana yozilgan.",
+    "read": "O'qish",
+    "updated": "Yangilangan: {date}",
+    "source": "Manba: {source}, {date}",
+    "sourcesNote": "Qoidalar va narxlar o'zgaradi. Muhim qarordan oldin rasmiy manbani tekshiring.",
+    "related": "Foydali sahifalar",
+    "otherGuides": "Boshqa qo'llanmalar",
+    "destinationsTitle": "Yo'nalishlar",
+    "destinationLink": "{country}ga sherik topish",
+    "guidesForDestination": "Safarga tayyorgarlik"
+  },
+  "seo": {
+    "visaTitle": "O'zbekiston pasporti bilan viza: qayerga vizasiz boriladi | {app}",
+    "visaDescription": "O'zbekiston pasporti uchun davlatlar bo'yicha viza holati, hujjatlar ro'yxati va qancha kungacha qolish mumkinligi. Har bir ma'lumot yonida tekshirilgan sana.",
+    "priceTitle": "{country}ga sayohat narxi: kishi boshiga haqiqiy xarajat | {app}",
+    "priceDescription": "{country}ga safar kishi boshiga qancha turadi: xona turi bo'yicha odatiy narx va pul nimaga ketishi.",
+    "tripDescription": "{country}ga guruh safari: {dates}. Tasdiqlangan sayohatchilar bilan birga boring."
+  }
+}

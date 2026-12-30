@@ -1,17 +1,34 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Display, Panel } from "@/components/clay";
 import { ExternalLink } from "@/components/external-link";
+import { JsonLd } from "@/components/json-ld";
 import { PageLoading } from "@/components/page-loading";
 import { TitleBar } from "@/components/telegram-actions";
 import { Link } from "@/i18n/navigation";
 import { countryName } from "@/lib/catalog";
+import { APP_NAME } from "@/lib/config";
 import { formatDay } from "@/lib/format";
 import { asLocale } from "@/lib/guard";
 import { countryPhoto } from "@/lib/photos";
+import { breadcrumbs } from "@/lib/seo/jsonld";
+import { pageMetadata, siteBase } from "@/lib/seo/metadata";
 import { cn } from "@/lib/utils";
 import { listVisaAgencies, listVisaRules, type VisaRule } from "@/modules/destinations/service";
+
+// Filters (?f=) and the open card (?c=) are views of one page: canonical is always /<locale>/visa.
+export async function generateMetadata({ params }: PageProps<"/[locale]/visa">): Promise<Metadata> {
+  const locale = asLocale((await params).locale);
+  const t = await getTranslations({ locale, namespace: "pages.seo" });
+  return pageMetadata({
+    locale,
+    path: "/visa",
+    title: t("visaTitle", { app: APP_NAME }),
+    description: t("visaDescription"),
+  });
+}
 
 export default function VisaPage(props: PageProps<"/[locale]/visa">) {
   return (
@@ -34,7 +51,11 @@ async function Visa({ params, searchParams }: PageProps<"/[locale]/visa">) {
   const sp = await searchParams;
   const filter = sp.f === "free" || sp.f === "required" ? sp.f : null;
   const open = typeof sp.c === "string" ? sp.c : null;
-  const [all, t] = await Promise.all([listVisaRules(), getTranslations("visa")]);
+  const [all, t, tn] = await Promise.all([
+    listVisaRules(),
+    getTranslations("visa"),
+    getTranslations("pages.nav"),
+  ]);
   const rules = all.filter((r) =>
     filter === "free" ? r.status === "visa_free" : filter === "required" ? r.status !== "visa_free" : true,
   );
@@ -69,6 +90,12 @@ async function Visa({ params, searchParams }: PageProps<"/[locale]/visa">) {
           {t("checked", { date: formatDay(checked, locale) })}
         </p>
       )}
+      <JsonLd
+        data={breadcrumbs(siteBase(), [
+          { name: tn("home"), path: `/${locale}` },
+          { name: t("title"), path: `/${locale}/visa` },
+        ])}
+      />
     </>
   );
 }

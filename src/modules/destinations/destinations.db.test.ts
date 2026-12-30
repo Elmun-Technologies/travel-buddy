@@ -2,7 +2,7 @@ import { inArray } from "drizzle-orm";
 import { afterAll, expect, it } from "vitest";
 import { priceStats, visaRules } from "@/db/schema";
 import { getDb } from "@/lib/db";
-import { getPrices, getVisaRule, visaFreeCountries } from "./service";
+import { getPrices, getVisaRule, listPricedCountries, visaFreeCountries } from "./service";
 
 const run = !!process.env.DATABASE_URL;
 const C = ["QA", "SA"]; // countries the seed never touches
@@ -40,4 +40,18 @@ it.runIf(run)("visa rules and closest-length prices per room type", async () => 
     ["single", 800],
   ]);
   expect(await getPrices("SA")).toEqual([]);
+});
+
+it.runIf(run)("priced countries: real price rows only, sample rows are left out", async () => {
+  const db = getDb();
+  await db.delete(priceStats).where(inArray(priceStats.destination, C));
+  const row = { days: 7, roomType: "double", p25: 400, median: 500, p75: 600 };
+  await db.insert(priceStats).values([
+    { ...row, destination: "QA" },
+    { ...row, destination: "QA", roomType: "quad" },
+    { ...row, destination: "SA", isSample: true },
+  ]);
+  const list = await listPricedCountries();
+  expect(list.filter((c) => c === "QA")).toEqual(["QA"]); // distinct
+  expect(list).not.toContain("SA");
 });

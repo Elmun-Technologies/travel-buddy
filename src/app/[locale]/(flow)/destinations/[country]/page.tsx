@@ -4,15 +4,18 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Display, Panel } from "@/components/clay";
+import { JsonLd } from "@/components/json-ld";
 import { PageLoading } from "@/components/page-loading";
 import { BackTo, MainAction } from "@/components/telegram-actions";
+import { guidesForCountry } from "@/content/guides";
 import { Link } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
 import { COUNTRIES, countryName } from "@/lib/catalog";
 import { destinationFacts } from "@/lib/destinations";
 import { formatTripDates } from "@/lib/format";
 import { asLocale } from "@/lib/guard";
 import { countryPhoto } from "@/lib/photos";
+import { breadcrumbs } from "@/lib/seo/jsonld";
+import { ogPhoto, pageMetadata, siteBase } from "@/lib/seo/metadata";
 import { getSessionUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { getPrices, getVisaRule } from "@/modules/destinations/service";
@@ -31,15 +34,15 @@ export async function generateMetadata({
   if (!(COUNTRIES as readonly string[]).includes(country)) return {};
   const t = await getTranslations({ locale, namespace: "destination" });
   const name = countryName(country, locale);
-  const path = `/destinations/${country}`;
-  return {
+  const facts = destinationFacts(country);
+  const photo = facts.hero ?? facts.gallery[0];
+  return pageMetadata({
+    locale,
+    path: `/destinations/${country}`,
     title: t("metaTitle", { country: name }),
     description: t("metaDescription", { country: name }),
-    alternates: {
-      canonical: `/${locale}${path}`,
-      languages: Object.fromEntries(routing.locales.map((x) => [x, `/${x}${path}`])),
-    },
-  };
+    image: ogPhoto(photo, name), // the default picture when we have no photo of the country
+  });
 }
 
 export default function DestinationPage(props: PageProps<"/[locale]/destinations/[country]">) {
@@ -68,8 +71,10 @@ async function Destination({ params }: PageProps<"/[locale]/destinations/[countr
   const country = raw.toUpperCase();
   if (!(COUNTRIES as readonly string[]).includes(country)) notFound();
   const user = await getSessionUser();
-  const [t, visa, prices, feed, profile] = await Promise.all([
+  const [t, tg, tn, visa, prices, feed, profile] = await Promise.all([
     getTranslations("destination"),
+    getTranslations("pages.guides"),
+    getTranslations("pages.nav"),
     getVisaRule(country),
     getPrices(country),
     listFeed(user?.id ?? null, feedFilterSchema.parse({ country, all: "1" })),
@@ -249,8 +254,30 @@ async function Destination({ params }: PageProps<"/[locale]/destinations/[countr
         <p className="text-[15px] text-[#c9c9c9]">{t("famousText")}</p>
       </Panel>
 
+      <section className="flex flex-col gap-2 pt-3" aria-labelledby="guides">
+        <Display as="h2" id="guides" className="px-1 text-[32px]">
+          {tg("guidesForDestination")}
+        </Display>
+        {guidesForCountry(country).map((g) => (
+          <Link
+            key={g.slug}
+            href={`/guides/${g.slug}`}
+            className="press lift flex flex-col gap-1 rounded-panel bg-card p-4"
+          >
+            <span className="text-lg leading-tight font-semibold">{g.text[locale].title}</span>
+            <span className="text-[15px] text-muted-foreground">{g.text[locale].description}</span>
+          </Link>
+        ))}
+      </section>
+
       <div className="h-20" />
       <MainAction label={t("go", { country: name })} href={`/trips/new?country=${country}`} />
+      <JsonLd
+        data={breadcrumbs(siteBase(), [
+          { name: tn("home"), path: `/${locale}` },
+          { name, path: `/${locale}/destinations/${country}` },
+        ])}
+      />
     </>
   );
 }

@@ -14,6 +14,7 @@ import { TG_SCRIPT } from "@/lib/telegram-webapp";
 import { APP_NAME } from "@/lib/config";
 import { PwaRegister } from "@/components/pwa/register";
 import { PWA_ICONS, PWA_THEME } from "@/lib/pwa";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo/metadata";
 import "../globals.css";
 
 // Both cover Latin (uz) and Cyrillic (ru). Inter Tight: headings 400–500; Inter: body.
@@ -38,7 +39,21 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     description: t("description"),
     // Absolute base for canonical/alternate links. Baked at build (APP_URL build arg), like APP_NAME.
     ...(process.env.APP_URL ? { metadataBase: new URL(process.env.APP_URL) } : {}),
-    openGraph: { title: t("title", { app: APP_NAME }), description: t("description"), locale },
+    // Defaults for every page; a page that sets its own openGraph replaces this object whole.
+    openGraph: {
+      type: "website",
+      siteName: APP_NAME,
+      title: t("title", { app: APP_NAME }),
+      description: t("description"),
+      locale,
+      images: [{ ...DEFAULT_OG_IMAGE, alt: APP_NAME }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("title", { app: APP_NAME }),
+      description: t("description"),
+      images: [DEFAULT_OG_IMAGE.url],
+    },
     // Installable web app (src/app/manifest.ts); iOS reads these instead of the manifest.
     appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
     icons: { apple: PWA_ICONS.apple },

@@ -32,7 +32,10 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm db:migrate
       - run: pnpm test
+      # Same APP_URL at build and at run time, as in the Docker image (baked build arg): otherwise the
+      # prerendered shell and the streamed metadata disagree (relative vs absolute canonical links).
       - run: pnpm build
+        env: { APP_URL: "http://localhost:3917" }
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
 

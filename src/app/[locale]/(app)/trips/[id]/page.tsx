@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { z } from "zod";
 import { Avatar } from "@/components/avatar";
 import { CheckIcon, Display, Panel } from "@/components/clay";
+import { JsonLd } from "@/components/json-ld";
 import { PageLoading } from "@/components/page-loading";
 import { MainAction } from "@/components/telegram-actions";
 import { ReportLink } from "@/components/report-link";
@@ -13,11 +14,14 @@ import { ShareFriendCard, ShareIcon } from "@/components/trips/share";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { countryName, todayISO } from "@/lib/catalog";
+import { APP_NAME } from "@/lib/config";
 import { botUsername, formatBudget, formatTripDates } from "@/lib/format";
 import { PhoneGate } from "@/components/phone-gate";
 import { asLocale } from "@/lib/guard";
 import { isSampleTrip } from "@/lib/sample";
 import { countryPhoto } from "@/lib/photos";
+import { touristTrip } from "@/lib/seo/jsonld";
+import { localeAlternates, siteBase } from "@/lib/seo/metadata";
 import { getSessionUser, type SessionUser } from "@/lib/session";
 import { shareLinks } from "@/lib/trip-share";
 import { cn } from "@/lib/utils";
@@ -44,17 +48,39 @@ const avatarTones = ["bg-[#cfdae6]", "bg-[#e8dccb]", "bg-[#d6e6d3]", "bg-[#ead3e
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/trips/[id]">): Promise<Metadata> {
   await connection(); // APP_URL is a runtime value; the preview image URL must be absolute
-  const { id } = await params;
+  const { locale: l, id } = await params;
+  const locale = asLocale(l);
   const ok = z.uuid().safeParse(id);
   const trip = ok.success ? await getTripView(ok.data, null) : null;
+  if (!trip) return {};
   const base = process.env.APP_URL;
-  return trip
-    ? {
-        ...(base ? { metadataBase: new URL(base) } : {}),
-        title: trip.title,
-        openGraph: { title: trip.title },
-      }
-    : {};
+  const description = await tripDescription(trip, locale);
+  // The picture comes from opengraph-image.tsx next to this page, so no images here.
+  return {
+    ...(base ? { metadataBase: new URL(base) } : {}),
+    title: trip.title,
+    description,
+    alternates: localeAlternates(locale, `/trips/${trip.id}`),
+    openGraph: {
+      type: "website",
+      siteName: APP_NAME,
+      title: trip.title,
+      description,
+      url: `/${locale}/trips/${trip.id}`,
+    },
+    twitter: { card: "summary_large_image", title: trip.title, description },
+  };
+}
+
+/** The organiser's own words (first ~160 characters), or "Group trip to X: dates." when empty. */
+async function tripDescription(trip: Trip, locale: Locale) {
+  const own = trip.description?.replace(/\s+/g, " ").trim();
+  if (own) return own.length > 160 ? `${own.slice(0, 157).trimEnd()}…` : own;
+  const t = await getTranslations({ locale, namespace: "pages.seo" });
+  return t("tripDescription", {
+    country: countryName(trip.destinationCountry, locale),
+    dates: formatTripDates(trip, locale),
+  });
 }
 
 export default function TripPage(props: PageProps<"/[locale]/trips/[id]">) {
@@ -94,8 +120,26 @@ async function TripDetail({ params }: PageProps<"/[locale]/trips/[id]">) {
     ? { tripId: trip.id, title: trip.title, ...shareLinks(trip.publicCode, locale) }
     : null;
 
+  // Structured data for real, public trips only (not staging samples or private links).
+  const jsonLd =
+    !isSampleTrip(trip.id) && trip.visibility === "public" && !trip.isTest
+      ? touristTrip({
+          base: siteBase(),
+          path: `/${locale}/trips/${trip.id}`,
+          name: trip.title,
+          description: trip.description,
+          countryName: countryName(trip.destinationCountry, locale),
+          countryCode: trip.destinationCountry,
+          city: trip.destinationCity,
+          startDate: trip.datePrecision === "exact" ? trip.startDate : null,
+          endDate: trip.datePrecision === "exact" ? trip.endDate : null,
+          offer: trip.kind === "agency" ? await offerForJsonLd(trip.id) : null,
+        })
+      : null;
+
   return (
     <div className="mx-auto flex w-full max-w-[560px] flex-col gap-2">
+      {jsonLd && <JsonLd data={jsonLd} />}
       <div className="relative h-[270px] overflow-hidden rounded-[22px] bg-[#b9c7d6]">
         {/* eslint-disable-next-line @next/next/no-img-element -- pre-compressed WebP */}
         <img
@@ -351,6 +395,18 @@ function Avatars({ names, count }: { names: string[] | null; count: number }) {
       )}
     </div>
   );
+}
+
+/** Price and seats of a verified agency's tour, for TouristTrip offers (none otherwise). */
+async function offerForJsonLd(tripId: string) {
+  const row = await getOffer(tripId);
+  if (!row || row.agencyStatus !== "verified") return null;
+  return {
+    priceMinor: row.offer.price,
+    currency: row.offer.currency,
+    seatsAvailable: row.offer.seatsAvailable,
+    agencyName: row.agencyName,
+  };
 }
 
 // A tour sold by a verified agency: price, what is included, the programme, and "send a request".

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Yuklanmoqda">
+<path d="M58.32 15.26 A18.0 18.0 0 1 0 48 48 A18.0 18.0 0 1 1 37.68 80.74" fill="none" stroke="#DADADA" stroke-width="13.0" stroke-linecap="round"/>
+<circle r="8.5" fill="#0B0B0B"><animateMotion dur="1.8s" repeatCount="indefinite" path="M65.61 33.74 A18.0 18.0 0 1 0 48 48" calcMode="spline" keyTimes="0;0.45;0.55;1" keyPoints="0;1;1;0" keySplines="0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1"/></circle>
+<circle r="8.5" fill="#0A5CFF" fill-opacity="0.92"><animateMotion dur="1.8s" repeatCount="indefinite" path="M30.39 62.26 A18.0 18.0 0 1 0 48 48" calcMode="spline" keyTimes="0;0.45;0.55;1" keyPoints="0;1;1;0" keySplines="0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1"/></circle>
+</svg>
